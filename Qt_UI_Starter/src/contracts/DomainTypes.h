@@ -1,6 +1,11 @@
 #pragma once
 #include <QtCore>
 #include <optional>
+#if defined(FG_UI_BUILD)
+# define FG_UI_EXPORT Q_DECL_EXPORT
+#else
+# define FG_UI_EXPORT Q_DECL_IMPORT
+#endif
 namespace fg {
 using TaskId = qint64;       // 有效ID > 0；可空值使用std::optional，不以-1代替
 using LedgerId = qint64;

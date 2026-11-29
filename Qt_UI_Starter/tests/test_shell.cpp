@@ -4,16 +4,113 @@
 #include "MainWindow.h"
 #include "mocks/MockPorts.h"
 #include "ui/ConfirmDialog.h"
+#include "ui/ResultDialog.h"
+#include "pages/DashboardPage.h"
 using namespace fg;
+
+// A-owned contract probes. These are test fixtures, not business implementations.
+static void captureEvidence(QWidget& widget,const QString& name){const auto directory=qEnvironmentVariable("FG_EVIDENCE_DIR");if(directory.isEmpty())return;QDir().mkpath(directory);widget.grab().save(directory+"/"+name+".png");}
+static AppError failed(){return {AppErrorCode::Persistence,QStringLiteral("测试注入保存失败"),"injected"};}
+struct TaskProbe : MockTaskManager {
+ QVector<Task> rows;bool failWrite=false;int writes=0;
+ Result<QVector<Task>> listTasks(const TaskFilter&)const override{return {true,rows,{}};}
+ Result<std::optional<Task>> task(TaskId id)const override{for(const auto& row:rows)if(row.id==id)return {true,row,{}};return {true,std::nullopt,{}};}
+ OperationResult setTaskDone(TaskId id,bool completed)override{++writes;if(failWrite)return {false,failed()};for(auto& row:rows)if(row.id==id)row.completed=completed;emit tasksChanged();return {true,{}};}
+};
+struct StatisticsProbe : MockStatisticsService {
+ TaskProbe& tasks;bool failRead=false;int* reads=nullptr;
+ explicit StatisticsProbe(TaskProbe& t):tasks(t){}
+ Result<QVector<Task>> todayTasks()const override{if(failRead)return {false,{},failed()};return {true,tasks.rows,{}};}
+ Result<StatisticsSnapshot> statistics()const override{if(reads)++*reads;if(failRead)return {false,{},failed()};StatisticsSnapshot value;value.todaySeconds=1500;value.totalSeconds=3000;value.tasks.total=tasks.rows.size();for(auto t:tasks.rows)if(t.completed)++value.tasks.completed;for(int i=6;i>=0;--i)value.last7Days.append({QDate::currentDate().addDays(-i),i==0?1500:0});return {true,value,{}};}
+};
+struct RepositoryProbe : MockRepository {
+ QHash<SessionId,FocusSession> rows;
+ Result<std::optional<FocusSession>> session(const SessionId& id)const override{if(rows.contains(id))return {true,rows[id],{}};return {true,std::nullopt,{}};}
+ Result<QVector<FocusSession>> pendingCompletions()const override{QVector<FocusSession> result;for(auto row:rows)if(row.status==SessionStatus::Completed && row.rewardState==RewardState::Pending)result<<row;return {true,result,{}};}
+};
+struct FocusProbe : MockFocusEngine {
+ RepositoryProbe& repository;FocusSnapshot current;std::optional<CompletionResult> last;
+ bool failSave=false,failAbandon=false;int saves=0,abandons=0,applied=0,starts=0,preferencesReceived=0;
+ explicit FocusProbe(RepositoryProbe& r):repository(r){}
+ FocusSnapshot snapshot()const override{return current;}
+ std::optional<CompletionResult> lastCompletion()const override{return last;}
+ OperationResult configure(const FocusConfig& config)override{if(current.state!=FocusState::Idle && current.state!=FocusState::Completed)return {false,{AppErrorCode::ActiveSessionConflict,QStringLiteral("已有专注"),{}}};current.config=config;current.remainingSeconds=current.plannedSeconds=config.minutes*60;current.state=FocusState::Idle;emit focusChanged(current);return {true,{}};}
+ Result<SessionId> start()override{++starts;return {false,{},notImplemented()};}
+ OperationResult abandon(const SessionId& id)override{++abandons;if(failAbandon)return {false,failed()};if(current.sessionId!=id)return {false,{AppErrorCode::StaleSession,QStringLiteral("会话过期"),{}}};current.state=FocusState::Idle;return {true,{}};}
+ OperationResult retryCompletionSave(const SessionId& id)override{++saves;if(failSave)return {false,failed()};auto& row=repository.rows[id];row.sessionId=id;row.status=SessionStatus::Completed;row.rewardState=RewardState::Pending;current.state=FocusState::RewardPending;emit completionPersisted(id);return {true,{}};}
+ void applySettlementSuccess(const SettlementReceipt& receipt)override{++applied;last=CompletionResult{receipt.sessionId,25,receipt.coins,RewardState::Settled};if(current.sessionId==receipt.sessionId)current.state=FocusState::Completed;}
+ void applySettlementFailure(const SessionId& id,const AppError&)override{if(current.sessionId==id)current.state=FocusState::RewardPending;}
+ void onPreferencesChanged(fg::Preferences)override{++preferencesReceived;}
+};
+struct RewardProbe : MockRewardService {
+ RepositoryProbe& repository;QSet<SessionId> credited;QSet<SessionId> failures;int calls=0;
+ explicit RewardProbe(RepositoryProbe& r):repository(r){}
+ Result<SettlementReceipt> settleCompletedSession(const SessionId& id)override{++calls;if(failures.contains(id))return {false,{},failed()};SettlementReceipt receipt;receipt.sessionId=id;receipt.coins=20;receipt.newlyCredited=!credited.contains(id);credited.insert(id);repository.rows[id].rewardState=RewardState::Settled;return {true,receipt,{}};}
+};
+struct PetProbe : MockPetManager {
+ PetSnapshot value;
+ Result<PetSnapshot> pet()const override{return {true,value,{}};}
+};
+struct Fixture {
+ RepositoryProbe repository;MockSettingsService settings;TaskProbe tasks;StatisticsProbe statistics{tasks};
+ FocusProbe focus{repository};RewardProbe rewards{repository};PetProbe pet;MockMusicController music;
+ CompletionCoordinator completion{focus,rewards,repository};
+ AppServices services{tasks,statistics,focus,pet,settings,music,completion,ModelMode::Demo};
+ void completed(const QString& id){FocusSession row;row.sessionId=id;row.status=SessionStatus::Completed;row.rewardState=RewardState::Pending;repository.rows[id]=row;focus.current.sessionId=id;focus.current.state=FocusState::RewardPending;}
+};
+
 class ShellTest : public QObject {
  Q_OBJECT
 private slots:
+ void initTestCase(){fg::registerMetaTypes();QFont f("Microsoft YaHei");f.setPixelSize(14);qApp->setFont(f);QFile qss(":/fg/main.qss");if(qss.open(QIODevice::ReadOnly))qApp->setStyleSheet(QString::fromUtf8(qss.readAll()));}
  void navigation(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);MainWindow w(c.services());w.show();auto stack=w.findChild<QStackedWidget*>("main_pages");QCOMPARE(stack->count(),7);auto originals=w.findChildren<LayoutPage*>();QStringList keys={"dashboard","tasks","focus","pet","statistics","music","settings"};for(int round=0;round<3;++round)for(int i=0;i<7;++i){auto b=w.findChild<QPushButton*>("nav_"+keys[i]);QVERIFY(b);QTest::mouseClick(b,Qt::LeftButton);QCOMPARE(stack->currentIndex(),i);}auto after=w.findChildren<LayoutPage*>();QCOMPARE(after.size(),originals.size());for(auto page:originals)QVERIFY(after.contains(page));}
  void resources(){QDirIterator it(":/fg",QDir::Files,QDirIterator::Subdirectories);int count=0;while(it.hasNext()){auto path=it.next();QFile f(path);QVERIFY2(f.open(QIODevice::ReadOnly),qPrintable(path));QVERIFY(f.size()>0);if(path.endsWith(".svg")){QSvgRenderer r(path);QVERIFY2(r.isValid(),qPrintable(path));}if(path.endsWith(".png"))QVERIFY(!QImage(path).isNull());++count;}QCOMPARE(count,45);}
  void demoDefaults(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);auto& s=c.services();QVERIFY(s.listTasks({}).value.isEmpty());QCOMPARE(s.pet().value.coins,0);QCOMPARE(s.pet().value.mood,70);QCOMPARE(s.statistics().value.last7Days.size(),7);QVERIFY(!s.startFocus().ok);QCOMPARE(s.feedPet().error.code,AppErrorCode::NotImplemented);QVERIFY(!s.saveTask({},std::nullopt).ok);QVERIFY(!s.savePreferences({}).ok);}
  void presetDoesNotStart(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);MainWindow w(c.services());w.openFocusPreset(50);QCOMPARE(c.services().focus().state,FocusState::Idle);QCOMPARE(c.services().focus().remainingSeconds,3000);w.navigate(PageId::Music);w.navigate(PageId::Focus);QCOMPARE(c.services().focus().remainingSeconds,3000);}
  void failedCommitKeepsDialog(){ConfirmDialog d("title","body","save");d.setCommitAction([]{return OperationResult{false,{AppErrorCode::Persistence,"保存失败",{}}};});d.show();QTest::mouseClick(d.findChild<QPushButton*>("confirm_submit"),Qt::LeftButton);QVERIFY(d.isVisible());QCOMPARE(d.result(),0);}
  void liveRequiresImplementation(){AppComposition c({},ModelMode::Live);QVERIFY(!c.initialize().ok);}
+ void dashboardUsesSnapshotsAndCapsRows(){
+  Fixture f;for(int i=1;i<=4;++i){Task task;task.id=i;task.title=QStringLiteral("接口测试任务 %1").arg(i);task.dueAtUtc=QDateTime::currentDateTimeUtc();f.tasks.rows<<task;}
+  f.pet.value={75,160,90,3};DashboardPage page(f.services);page.show();
+  QCOMPARE(page.findChild<QLabel*>("dashboard_metric1_value")->text(),QStringLiteral("25 分钟"));
+  QCOMPARE(page.findChild<QLabel*>("dashboard_metric2_value")->text(),QString("0 / 4"));
+  QVERIFY(page.findChild<QLabel*>("dashboard_petStatus")->text().contains(QStringLiteral("已满级")));
+  QVERIFY(page.findChild<QLabel*>("dashboard_date")->text().contains(QString::number(QDate::currentDate().year())));
+  QVERIFY(page.findChild<QCheckBox*>("dashboard_row3_check"));QVERIFY(!page.findChild<QCheckBox*>("dashboard_row4_check"));
+  auto check=page.findChild<QCheckBox*>("dashboard_row1_check");check->setChecked(true);QCOMPARE(f.tasks.writes,1);QVERIFY(f.tasks.rows[0].completed);QCOMPARE(f.pet.value.coins,75);
+  f.tasks.failWrite=true;QSignalSpy errors(&f.services,&AppServices::notice);check->setChecked(false);QVERIFY(check->isChecked());QCOMPARE(errors.count(),1);QCOMPARE(f.pet.value.coins,75);captureEvidence(page,"dashboard_contract_fixture");
+ }
+ void dashboardReadFailureCanRetry(){Fixture f;f.statistics.failRead=true;DashboardPage page(f.services);QCOMPARE(page.findChild<QLabel*>("dashboard_metric1_value")->text(),QStringLiteral("读取失败"));QVERIFY(page.findChild<QPushButton*>("dashboard_retryTasks"));f.statistics.failRead=false;page.refresh();QCOMPARE(page.findChild<QLabel*>("dashboard_metric1_value")->text(),QStringLiteral("25 分钟"));}
+ void refreshIsQueuedAndKeepsFilters(){Fixture f;MainWindow w(f.services);auto filter=w.findChild<QLineEdit*>("tasks_search");filter->setText("keep-filter");int reads=0;f.statistics.reads=&reads;emit f.tasks.tasksChanged();emit f.tasks.tasksChanged();QCOMPARE(reads,0);QCoreApplication::processEvents();QVERIFY(reads>0);w.navigate(PageId::Music);w.navigate(PageId::Tasks);QCOMPARE(filter->text(),QString("keep-filter"));}
+ void completionAppliesBeforeNotificationAndDoesNotDuplicate(){
+  Fixture f;f.completed("one");bool ordered=false;connect(&f.completion,&CompletionCoordinator::settlementCompleted,&f.services,[&]{ordered=f.focus.applied>0 && f.focus.current.state==FocusState::Completed;});
+  QSignalSpy income(&f.services,&AppServices::focusCompleted);emit f.focus.completionPersisted("one");QVERIFY(ordered);QCOMPARE(income.count(),1);QCOMPARE(f.rewards.credited.size(),1);
+  emit f.focus.completionPersisted("one");QCOMPARE(income.count(),1);QCOMPARE(f.rewards.credited.size(),1);
+ }
+ void unsavedCompletionNeverCallsRewards(){Fixture f;f.focus.current.state=FocusState::SaveFailed;f.focus.current.sessionId="unsaved";f.focus.failSave=true;auto result=f.services.retryFocusCompletion("unsaved");QVERIFY(!result.ok);QCOMPARE(f.focus.saves,1);QCOMPARE(f.rewards.calls,0);QCOMPARE(f.focus.current.sessionId.value(),QString("unsaved"));QVERIFY(!f.completion.retry("unknown").ok);QCOMPARE(f.rewards.calls,0);}
+ void savedCompletionSettlesAfterSave(){Fixture f;f.focus.current.state=FocusState::SaveFailed;f.focus.current.sessionId="saved";QVERIFY(f.services.retryFocusCompletion("saved").ok);QCOMPARE(f.focus.saves,1);QCOMPARE(f.rewards.calls,1);QCOMPARE(f.focus.current.state,FocusState::Completed);}
+ void recoveryContinuesPastOneFailure(){Fixture f;f.completed("bad");f.completed("good");f.rewards.failures.insert("bad");QSignalSpy errors(&f.completion,&CompletionCoordinator::settlementFailed);QVERIFY(!f.completion.retryPending().ok);QVERIFY(f.rewards.credited.contains("good"));QCOMPARE(f.repository.rows["bad"].status,SessionStatus::Completed);QCOMPARE(f.repository.rows["bad"].rewardState,RewardState::Pending);QCOMPARE(errors.count(),1);f.rewards.failures.clear();QVERIFY(f.completion.retryPending().ok);QCOMPARE(f.rewards.credited.size(),2);const int calls=f.rewards.calls;QVERIFY(f.completion.retryPending().ok);QCOMPARE(f.rewards.calls,calls);}
+ void synchronousRetryShowsOneError(){Fixture f;f.completed("pending");f.rewards.failures.insert("pending");QSignalSpy notices(&f.services,&AppServices::notice);const auto result=f.services.retryFocusCompletion("pending");QVERIFY(!result.ok);QCOMPARE(notices.count(),0);QCOMPARE(f.focus.current.state,FocusState::RewardPending);}
+ void completionElsewhereProducesOneToast(){Fixture f;f.completed("elsewhere");MainWindow w(f.services);w.navigate(PageId::Tasks);w.show();emit f.focus.completionPersisted("elsewhere");auto toast=w.findChild<Toast*>("app_notice");QVERIFY(toast->isVisible());QVERIFY(toast->text().contains(QStringLiteral("20 金币")));QVERIFY(!QApplication::activeModalWidget());}
+ void settingsSignalIsForwardedOnce(){Fixture f;QSignalSpy changed(&f.services,&AppServices::preferencesChanged);emit f.settings.preferencesChanged({50,10,false});QCOMPARE(changed.count(),1);QCOMPARE(f.focus.preferencesReceived,1);}
+ void closeCancelAndPersistenceFailure(){
+  Fixture f;f.focus.current.state=FocusState::Running;f.focus.current.sessionId="active";MainWindow w(f.services);w.show();
+  QTimer::singleShot(0,&w,[&]{auto d=qobject_cast<ConfirmDialog*>(QApplication::activeModalWidget());QVERIFY(d);d->reject();});QVERIFY(!w.close());QCOMPARE(f.focus.abandons,0);
+  f.focus.failAbandon=true;QTimer::singleShot(0,&w,[&]{auto d=qobject_cast<ConfirmDialog*>(QApplication::activeModalWidget());QVERIFY(d);QTest::mouseClick(d->findChild<QPushButton*>("confirm_submit"),Qt::LeftButton);QVERIFY(d->isVisible());captureEvidence(*d,"confirm_save_failure_fixture");d->reject();});QVERIFY(!w.close());QCOMPARE(f.focus.abandons,1);QCOMPARE(f.rewards.calls,0);QCOMPARE(f.focus.current.state,FocusState::Running);
+  f.focus.failAbandon=false;QTimer::singleShot(0,&w,[&]{auto d=qobject_cast<ConfirmDialog*>(QApplication::activeModalWidget());QVERIFY(d);QTest::mouseClick(d->findChild<QPushButton*>("confirm_submit"),Qt::LeftButton);});QVERIFY(w.close());QCOMPARE(f.focus.abandons,2);
+ }
+ void completingDuringExitDoesNotAbandon(){Fixture f;f.focus.current.state=FocusState::Running;f.focus.current.sessionId="race";MainWindow w(f.services);w.show();QTimer::singleShot(0,&w,[&]{auto d=qobject_cast<ConfirmDialog*>(QApplication::activeModalWidget());QVERIFY(d);f.focus.current.state=FocusState::RewardPending;QTest::mouseClick(d->findChild<QPushButton*>("confirm_submit"),Qt::LeftButton);});QVERIFY(w.close());QCOMPARE(f.focus.abandons,0);}
+ void saveFailureBlocksExitButPendingCanClose(){Fixture f;f.focus.current.state=FocusState::SaveFailed;f.focus.current.sessionId="save";f.focus.failSave=true;MainWindow w(f.services);w.show();QVERIFY(!w.close());QVERIFY(w.isVisible());f.focus.current.state=FocusState::RewardPending;QVERIFY(w.close());QCOMPARE(f.rewards.calls,0);}
+ void liveFailureCleansObjects(){QTemporaryDir directory;AppComposition c(directory.path(),ModelMode::Live);auto result=c.initialize();QVERIFY(!result.ok);QCOMPARE(result.error.code,AppErrorCode::NotImplemented);QVERIFY(c.children().isEmpty());c.shutdown();}
+ void threeSizesKeepSinglePages(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);MainWindow w(c.services());w.show();for(auto size:{QSize(1280,720),QSize(1366,768),QSize(1600,900)}){w.resize(size);for(int i=0;i<7;++i){w.navigate(PageId(i));QCoreApplication::processEvents();QCOMPARE(w.findChildren<LayoutPage*>().size(),7);auto page=w.findChild<QStackedWidget*>("main_pages")->currentWidget();auto scroll=qobject_cast<QScrollArea*>(page);QVERIFY(scroll);QVERIFY2(scroll->widget()->minimumSizeHint().width()<=scroll->viewport()->width(),qPrintable(QString("page %1 width %2 viewport %3").arg(i).arg(scroll->widget()->minimumSizeHint().width()).arg(scroll->viewport()->width())));}}}
+
+ void resultDialogsShowReceipts(){
+  auto text=[](QWidget& widget){QString result;for(auto label:widget.findChildren<QLabel*>())result+=label->text();return result;};
+  CompletionResult completed{"fixture",50,40,RewardState::Settled};ResultDialog completion(completed);completion.show();QCoreApplication::processEvents();QVERIFY(text(completion).contains(QStringLiteral("50 分钟")));QVERIFY(text(completion).contains(QStringLiteral("40 金币")));captureEvidence(completion,"result_completion_fixture");completion.hide();
+  completed.rewardState=RewardState::Pending;ResultDialog pending(completed);QVERIFY(text(pending).contains(QStringLiteral("结算待重试")));QVERIFY(!text(pending).contains(QStringLiteral("获得 40")));
+  FeedReceipt receipt;receipt.newlyApplied=true;receipt.levelBefore=1;receipt.levelAfter=2;ResultDialog level(receipt);level.show();QCoreApplication::processEvents();QVERIFY(text(level).contains("Lv.2"));captureEvidence(level,"result_level_fixture");
+ }
+
 };
 QTEST_MAIN(ShellTest)
 #include "test_shell.moc"

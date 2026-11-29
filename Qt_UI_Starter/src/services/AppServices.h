@@ -1,7 +1,7 @@
 #pragma once
 #include "contracts/ServicePorts.h"
 #include "CompletionCoordinator.h"
-namespace fg { class AppServices : public QObject {
+namespace fg { class FG_UI_EXPORT AppServices : public QObject {
  Q_OBJECT
 public:
  AppServices(ITaskService& tasks, IStatisticsService& statistics, IFocusEngine& focus, IPetService& pet, ISettingsService& settings, IMusicController& music, CompletionCoordinator& completion, ModelMode mode, QObject* parent=nullptr);
@@ -48,5 +48,7 @@ void onMusicChanged(fg::MusicSnapshot snapshot);
 void onRestFinished();
 void onServiceError(fg::AppError error);
 private:
+ QSet<SessionId> completedNotices_;
+ QSet<OperationId> levelNotices_;
 ITaskService& tasks_; IStatisticsService& statistics_; IFocusEngine& focus_; IPetService& pet_; ISettingsService& settings_; IMusicController& music_; CompletionCoordinator& completion_; ModelMode mode_;
 }; }
