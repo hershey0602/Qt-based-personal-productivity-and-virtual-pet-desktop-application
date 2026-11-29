@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <QSvgRenderer>
+#include <QSqlDatabase>
 #include "AppComposition.h"
 #include "MainWindow.h"
 #include "mocks/MockPorts.h"
@@ -59,6 +60,18 @@ struct Fixture {
  void completed(const QString& id){FocusSession row;row.sessionId=id;row.status=SessionStatus::Completed;row.rewardState=RewardState::Pending;repository.rows[id]=row;focus.current.sessionId=id;focus.current.state=FocusState::RewardPending;}
 };
 
+struct StartupSettings : MockSettingsService {
+ using MockSettingsService::MockSettingsService;
+ OperationResult load() override { return {true,{}}; }
+};
+struct StartupRepository : MockRepository {
+ int& closes;
+ StartupRepository(int& count,QObject* parent):MockRepository(parent),closes(count){}
+ OperationResult open(const QString&) override { return {true,{}}; }
+ OperationResult recoverInterruptedSessions(const QDateTime&) override { return {false,failed()}; }
+ OperationResult close() override { ++closes;return {true,{}}; }
+};
+
 class ShellTest : public QObject {
  Q_OBJECT
 private slots:
@@ -68,7 +81,7 @@ private slots:
  void demoDefaults(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);auto& s=c.services();QVERIFY(s.listTasks({}).value.isEmpty());QCOMPARE(s.pet().value.coins,0);QCOMPARE(s.pet().value.mood,70);QCOMPARE(s.statistics().value.last7Days.size(),7);QVERIFY(!s.startFocus().ok);QCOMPARE(s.feedPet().error.code,AppErrorCode::NotImplemented);QVERIFY(!s.saveTask({},std::nullopt).ok);QVERIFY(!s.savePreferences({}).ok);}
  void presetDoesNotStart(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);MainWindow w(c.services());w.openFocusPreset(50);QCOMPARE(c.services().focus().state,FocusState::Idle);QCOMPARE(c.services().focus().remainingSeconds,3000);w.navigate(PageId::Music);w.navigate(PageId::Focus);QCOMPARE(c.services().focus().remainingSeconds,3000);}
  void failedCommitKeepsDialog(){ConfirmDialog d("title","body","save");d.setCommitAction([]{return OperationResult{false,{AppErrorCode::Persistence,"保存失败",{}}};});d.show();QTest::mouseClick(d.findChild<QPushButton*>("confirm_submit"),Qt::LeftButton);QVERIFY(d.isVisible());QCOMPARE(d.result(),0);}
- void liveRequiresImplementation(){AppComposition c({},ModelMode::Live);QVERIFY(!c.initialize().ok);}
+ void liveRequiresDataDirectory(){AppComposition c({},ModelMode::Live);auto result=c.initialize();QVERIFY(!result.ok);QCOMPARE(result.error.code,AppErrorCode::Persistence);QVERIFY(c.children().isEmpty());c.shutdown();c.shutdown();}
  void dashboardUsesSnapshotsAndCapsRows(){
   Fixture f;for(int i=1;i<=4;++i){Task task;task.id=i;task.title=QStringLiteral("接口测试任务 %1").arg(i);task.dueAtUtc=QDateTime::currentDateTimeUtc();f.tasks.rows<<task;}
   f.pet.value={75,160,90,3};DashboardPage page(f.services);page.show();
@@ -101,7 +114,50 @@ private slots:
  }
  void completingDuringExitDoesNotAbandon(){Fixture f;f.focus.current.state=FocusState::Running;f.focus.current.sessionId="race";MainWindow w(f.services);w.show();QTimer::singleShot(0,&w,[&]{auto d=qobject_cast<ConfirmDialog*>(QApplication::activeModalWidget());QVERIFY(d);f.focus.current.state=FocusState::RewardPending;QTest::mouseClick(d->findChild<QPushButton*>("confirm_submit"),Qt::LeftButton);});QVERIFY(w.close());QCOMPARE(f.focus.abandons,0);}
  void saveFailureBlocksExitButPendingCanClose(){Fixture f;f.focus.current.state=FocusState::SaveFailed;f.focus.current.sessionId="save";f.focus.failSave=true;MainWindow w(f.services);w.show();QVERIFY(!w.close());QVERIFY(w.isVisible());f.focus.current.state=FocusState::RewardPending;QVERIFY(w.close());QCOMPARE(f.rewards.calls,0);}
- void liveFailureCleansObjects(){QTemporaryDir directory;AppComposition c(directory.path(),ModelMode::Live);auto result=c.initialize();QVERIFY(!result.ok);QCOMPARE(result.error.code,AppErrorCode::NotImplemented);QVERIFY(c.children().isEmpty());c.shutdown();}
+ void liveFailureCleansObjects(){
+  QTemporaryDir directory;QVERIFY(directory.isValid());AppComposition c(directory.path(),ModelMode::Live);
+  int closes=0;QPointer<QObject> settings,repository;
+  c.settingsFactory_=[&](QObject* parent){auto object=new StartupSettings(parent);settings=object;return object;};
+  c.repositoryFactory_=[&](QObject* parent){auto object=new StartupRepository(closes,parent);repository=object;return object;};
+  for(int attempt=1;attempt<=2;++attempt){
+   auto result=c.initialize();QVERIFY(!result.ok);QCOMPARE(result.error.code,AppErrorCode::Persistence);
+   QCOMPARE(result.error.diagnostic,QString("injected"));QVERIFY(settings.isNull());QVERIFY(repository.isNull());
+   QCOMPARE(closes,attempt);QVERIFY(c.children().isEmpty());c.shutdown();c.shutdown();QCOMPARE(closes,attempt);
+  }
+ }
+#ifdef FG_TEST_LIVE_SERVICES
+ void liveRoundTripRefreshAndRestart(){
+  QTemporaryDir directory;QVERIFY(directory.isValid());const auto connections=QSqlDatabase::connectionNames();
+  AppComposition c(directory.path(),ModelMode::Live);TaskId id=0;
+  for(int round=0;round<2;++round){
+   auto initialized=c.initialize();QVERIFY2(initialized.ok,qPrintable(initialized.error.diagnostic));
+   const auto count=c.children().size();QVERIFY(c.initialize().ok);QCOMPARE(c.children().size(),count);
+   auto& services=c.services();QCOMPARE(services.modelMode(),ModelMode::Live);
+   {MainWindow window(services);window.show();
+    if(round==0){TaskDraft draft;draft.title="A Live persisted task";draft.dueAtUtc=QDateTime::currentDateTimeUtc();auto saved=services.saveTask(draft,std::nullopt);QVERIFY(saved.ok);id=saved.value.id;
+     QVERIFY(services.savePreferences({50,10,false}).ok);
+    }
+    auto task=services.task(id);QVERIFY(task.ok);QVERIFY(task.value.has_value());QCOMPARE(task.value->title,QString("A Live persisted task"));
+    QCOMPARE(services.preferences().defaultFocusMinutes,50);QVERIFY(services.statistics().ok);QVERIFY(services.pet().ok);
+    QTRY_VERIFY(window.findChild<QCheckBox*>("dashboard_row1_check"));
+    QVERIFY(services.setTaskDone(id,true).ok);
+    QTRY_COMPARE(window.findChild<QLabel*>("dashboard_metric2_value")->text(),QString("1 / 1"));
+    captureEvidence(window,QString("live_dashboard_round_%1").arg(round));QVERIFY(window.close());
+   }
+   c.shutdown();c.shutdown();QVERIFY(c.children().isEmpty());QCOMPARE(QSqlDatabase::connectionNames(),connections);
+   // On Windows a successful rename also verifies no SQLite handle remains held.
+   auto path=directory.filePath("focusgarden.sqlite");QVERIFY(QFile::rename(path,path+".closed"));QVERIFY(QFile::rename(path+".closed",path));
+  }
+ }
+ void liveDatabaseFailureReleasesResources(){
+  QTemporaryDir directory;QVERIFY(directory.isValid());const auto connections=QSqlDatabase::connectionNames();
+  auto path=directory.filePath("focusgarden.sqlite");QVERIFY(QDir().mkpath(path));
+  AppComposition c(directory.path(),ModelMode::Live);auto result=c.initialize();QVERIFY(!result.ok);
+  QCOMPARE(result.error.code,AppErrorCode::Persistence);QVERIFY(c.children().isEmpty());
+  c.shutdown();c.shutdown();QCOMPARE(QSqlDatabase::connectionNames(),connections);
+  QVERIFY(QDir().rmdir(path));QVERIFY(c.initialize().ok);c.shutdown();QCOMPARE(QSqlDatabase::connectionNames(),connections);
+ }
+#endif
  void threeSizesKeepSinglePages(){AppComposition c({},ModelMode::Demo);QVERIFY(c.initialize().ok);MainWindow w(c.services());w.show();for(auto size:{QSize(1280,720),QSize(1366,768),QSize(1600,900)}){w.resize(size);for(int i=0;i<7;++i){w.navigate(PageId(i));QCoreApplication::processEvents();QCOMPARE(w.findChildren<LayoutPage*>().size(),7);auto page=w.findChild<QStackedWidget*>("main_pages")->currentWidget();auto scroll=qobject_cast<QScrollArea*>(page);QVERIFY(scroll);QVERIFY2(scroll->widget()->minimumSizeHint().width()<=scroll->viewport()->width(),qPrintable(QString("page %1 width %2 viewport %3").arg(i).arg(scroll->widget()->minimumSizeHint().width()).arg(scroll->viewport()->width())));}}}
 
  void resultDialogsShowReceipts(){
