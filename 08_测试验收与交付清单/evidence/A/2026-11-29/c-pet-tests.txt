@@ -1,0 +1,21 @@
+********* Start testing of TestPetManager *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : TestPetManager::initTestCase()
+PASS   : TestPetManager::ct01_emptyWalletRefusesWithoutChanges()
+PASS   : TestPetManager::ct05_feedThenRestartKeepsValues()
+PASS   : TestPetManager::ct06_commitFailureRollsBackEverything()
+PASS   : TestPetManager::ct06_duplicateOperationIdDoesNotChargeTwice()
+PASS   : TestPetManager::ct06_eachClickIsItsOwnIntent()
+PASS   : TestPetManager::ct07_levelThresholds(0-to-10)
+PASS   : TestPetManager::ct07_levelThresholds(40-to-50)
+PASS   : TestPetManager::ct07_levelThresholds(45-to-55)
+PASS   : TestPetManager::ct07_levelThresholds(49-to-59)
+PASS   : TestPetManager::ct07_levelThresholds(140-to-150)
+PASS   : TestPetManager::ct07_levelThresholds(149-to-159)
+PASS   : TestPetManager::ct07_maxLevelRefusesFeedWithoutCharging()
+PASS   : TestPetManager::ct07_moodCapsAtOneHundred()
+PASS   : TestPetManager::signals_onlyOnAppliedChanges()
+PASS   : TestPetManager::pet_snapshotComesFromRepository()
+PASS   : TestPetManager::cleanupTestCase()
+Totals: 17 passed, 0 failed, 0 skipped, 0 blacklisted, 7ms
+********* Finished testing of TestPetManager *********

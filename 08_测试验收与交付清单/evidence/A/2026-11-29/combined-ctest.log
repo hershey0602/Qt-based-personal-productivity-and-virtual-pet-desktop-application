@@ -1,0 +1,18 @@
+Internal ctest changing into directory: S:/build-a-combined-final
+Test project S:/build-a-combined-final
+    Start 1: shell
+1/6 Test #1: shell ............................   Passed    5.57 sec
+    Start 2: d_services
+2/6 Test #2: d_services .......................   Passed    0.24 sec
+    Start 3: b_repository
+3/6 Test #3: b_repository .....................   Passed    0.28 sec
+    Start 4: c_reward
+4/6 Test #4: c_reward .........................   Passed    0.12 sec
+    Start 5: c_pet
+5/6 Test #5: c_pet ............................   Passed    0.10 sec
+    Start 6: c_petpage
+6/6 Test #6: c_petpage ........................   Passed    1.53 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   7.87 sec

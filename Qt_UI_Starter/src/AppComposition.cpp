@@ -18,9 +18,9 @@ OperationResult AppComposition::initialize(){
  auto fail=[this](const OperationResult& error){shutdown();return error;};
  if(mode_==ModelMode::Live){
   if(directory_.isEmpty() || !QDir().mkpath(directory_))return {false,{AppErrorCode::Persistence,QStringLiteral("无法创建本地数据目录"),directory_}};
-  settings=own(new SettingsService(QDir(directory_).filePath("app.ini"),this));
+  settings=own(settingsFactory_ ? settingsFactory_(this) : new SettingsService(QDir(directory_).filePath("app.ini"),this));
   auto result=settings->load();if(!result.ok)return fail(result);
-  repository_=own(new Repository(this));
+  repository_=own(repositoryFactory_ ? repositoryFactory_(this) : new Repository(this));
   result=repository_->open(QDir(directory_).filePath("focusgarden.sqlite"));if(!result.ok)return fail(result);
   repositoryOpened_=true;
   result=repository_->recoverInterruptedSessions(QDateTime::currentDateTimeUtc());if(!result.ok)return fail(result);

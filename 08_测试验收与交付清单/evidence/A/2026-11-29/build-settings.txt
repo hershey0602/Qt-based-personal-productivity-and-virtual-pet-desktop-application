@@ -1,0 +1,14 @@
+S:/build-a-final
+CMAKE_BUILD_TYPE:STRING=Debug
+CMAKE_CXX_COMPILER:FILEPATH=C:/Qt/Tools/mingw1310_64/bin/c++.exe
+CMAKE_MAKE_PROGRAM:FILEPATH=C:/Qt/Tools/Ninja/ninja.exe
+CMAKE_SHARED_LINKER_FLAGS:STRING=
+Qt6_DIR:PATH=C:/Qt/6.11.2/mingw_64/lib/cmake/Qt6
+  LINK_FLAGS = -Wl,--export-all-symbols
+S:/build-a-combined-final
+CMAKE_BUILD_TYPE:STRING=Debug
+CMAKE_CXX_COMPILER:FILEPATH=C:/Qt/Tools/mingw1310_64/bin/c++.exe
+CMAKE_MAKE_PROGRAM:FILEPATH=C:/Qt/Tools/Ninja/ninja.exe
+CMAKE_SHARED_LINKER_FLAGS:STRING=
+Qt6_DIR:PATH=C:/Qt/6.11.2/mingw_64/lib/cmake/Qt6
+  LINK_FLAGS = -Wl,--export-all-symbols

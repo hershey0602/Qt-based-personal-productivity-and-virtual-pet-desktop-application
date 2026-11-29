@@ -1,0 +1,38 @@
+********* Start testing of ShellTest *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : ShellTest::initTestCase()
+QWARN  : ShellTest::navigation() QFontDatabase: Cannot find font directory C:/Qt/6.11.2/mingw_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : ShellTest::navigation()
+PASS   : ShellTest::resources()
+PASS   : ShellTest::demoDefaults()
+PASS   : ShellTest::presetDoesNotStart()
+QWARN  : ShellTest::failedCommitKeepsDialog() This plugin does not support propagateSizeHints()
+PASS   : ShellTest::failedCommitKeepsDialog()
+PASS   : ShellTest::liveRequiresDataDirectory()
+QWARN  : ShellTest::dashboardUsesSnapshotsAndCapsRows() This plugin does not support propagateSizeHints()
+PASS   : ShellTest::dashboardUsesSnapshotsAndCapsRows()
+PASS   : ShellTest::dashboardReadFailureCanRetry()
+PASS   : ShellTest::refreshIsQueuedAndKeepsFilters()
+PASS   : ShellTest::completionAppliesBeforeNotificationAndDoesNotDuplicate()
+PASS   : ShellTest::unsavedCompletionNeverCallsRewards()
+PASS   : ShellTest::savedCompletionSettlesAfterSave()
+PASS   : ShellTest::recoveryContinuesPastOneFailure()
+PASS   : ShellTest::synchronousRetryShowsOneError()
+PASS   : ShellTest::completionElsewhereProducesOneToast()
+PASS   : ShellTest::settingsSignalIsForwardedOnce()
+QWARN  : ShellTest::closeCancelAndPersistenceFailure() This plugin does not support propagateSizeHints()
+QWARN  : ShellTest::closeCancelAndPersistenceFailure() This plugin does not support propagateSizeHints()
+QWARN  : ShellTest::closeCancelAndPersistenceFailure() This plugin does not support propagateSizeHints()
+PASS   : ShellTest::closeCancelAndPersistenceFailure()
+QWARN  : ShellTest::completingDuringExitDoesNotAbandon() This plugin does not support propagateSizeHints()
+PASS   : ShellTest::completingDuringExitDoesNotAbandon()
+PASS   : ShellTest::saveFailureBlocksExitButPendingCanClose()
+PASS   : ShellTest::liveFailureCleansObjects()
+PASS   : ShellTest::threeSizesKeepSinglePages()
+QWARN  : ShellTest::resultDialogsShowReceipts() This plugin does not support propagateSizeHints()
+QWARN  : ShellTest::resultDialogsShowReceipts() This plugin does not support propagateSizeHints()
+PASS   : ShellTest::resultDialogsShowReceipts()
+PASS   : ShellTest::cleanupTestCase()
+Totals: 24 passed, 0 failed, 0 skipped, 0 blacklisted, 4796ms
+********* Finished testing of ShellTest *********
