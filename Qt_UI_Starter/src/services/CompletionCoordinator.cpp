@@ -1,29 +1,39 @@
 #include "CompletionCoordinator.h"
 namespace fg {
-CompletionCoordinator::CompletionCoordinator(IFocusEngine& f,IRewardService& r,IRepository& db,QObject* p)
- : QObject(p),focus_(f),rewards_(r),repository_(db) {
+CompletionCoordinator::CompletionCoordinator(IFocusEngine& f,IRewardService& r,IRepository& db,QObject* parent)
+ : QObject(parent),focus_(f),rewards_(r),repository_(db) {
  connect(&f,&IFocusEngine::completionPersisted,this,&CompletionCoordinator::settle);
 }
-void CompletionCoordinator::settle(fg::SessionId id) {
- auto r=rewards_.settleCompletedSession(id);
- if(r.ok) { focus_.applySettlementSuccess(r.value); emit settlementCompleted(r.value); }
- else { focus_.applySettlementFailure(id,r.error); emit settlementFailed(id,r.error); }
+OperationResult CompletionCoordinator::attempt(const SessionId& id, bool notifyFailure) {
+ if(settling_.contains(id)) return {false,{AppErrorCode::InvalidState,QStringLiteral("该记录正在结算，请稍候"),{}}};
+ settling_.insert(id);
+ const auto stored=repository_.session(id);
+ OperationResult outcome;
+ if(!stored.ok) outcome={false,stored.error};
+ else if(!stored.value || stored.value->status!=SessionStatus::Completed)
+  outcome={false,{AppErrorCode::InvalidState,QStringLiteral("该专注尚未保存为完成记录"),{}}};
+ else {
+  const auto receipt=rewards_.settleCompletedSession(id);
+  outcome={receipt.ok,receipt.error};
+  if(receipt.ok){focus_.applySettlementSuccess(receipt.value);emit settlementCompleted(receipt.value);}
+  else focus_.applySettlementFailure(id,receipt.error);
+ }
+ settling_.remove(id);
+ if(!outcome.ok && notifyFailure)emit settlementFailed(id,outcome.error);
+ return outcome;
 }
-OperationResult CompletionCoordinator::retry(const SessionId& id) {
- const auto s=focus_.snapshot();
- if(s.state==FocusState::SaveFailed && s.sessionId==id) return focus_.retryCompletionSave(id);
- auto record=repository_.session(id);
- if(!record.ok) return {false,record.error};
- if(!record.value || record.value->status!=SessionStatus::Completed)
-  return {false,{AppErrorCode::InvalidState,QStringLiteral("该专注尚未保存为完成记录"),{}}};
- auto r=rewards_.settleCompletedSession(id);
- if(r.ok){focus_.applySettlementSuccess(r.value);emit settlementCompleted(r.value);}
- else {focus_.applySettlementFailure(id,r.error);emit settlementFailed(id,r.error);}
- return {r.ok,r.error};
+void CompletionCoordinator::settle(fg::SessionId id){if(!settling_.contains(id))attempt(id,true);}
+OperationResult CompletionCoordinator::retry(const SessionId& id){
+ const auto current=focus_.snapshot();
+ if(current.state==FocusState::SaveFailed && current.sessionId==id)
+  return focus_.retryCompletionSave(id); // B保存成功后由completionPersisted接入结算。
+ return attempt(id,false); // 同步失败由调用者显示一次。
 }
-OperationResult CompletionCoordinator::retryPending() {
- auto rows=repository_.pendingCompletions(); if(!rows.ok)return {false,rows.error};
- for(const auto& row:rows.value){auto r=retry(row.sessionId);if(!r.ok)return r;}
- return {true,{}};
+OperationResult CompletionCoordinator::retryPending(){
+ const auto rows=repository_.pendingCompletions();if(!rows.ok){emit settlementFailed(SessionId{},rows.error);return {false,rows.error};}
+ OperationResult firstFailure{true,{}};SessionId failedId;
+ for(const auto& row:rows.value){const auto result=attempt(row.sessionId,false);if(!result.ok && firstFailure.ok){firstFailure=result;failedId=row.sessionId;}}
+ if(!firstFailure.ok)emit settlementFailed(failedId,firstFailure.error);
+ return firstFailure;
 }
 }
