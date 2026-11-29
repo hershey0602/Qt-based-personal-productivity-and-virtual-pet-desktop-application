@@ -1,0 +1,45 @@
+# 满级喂食口径补丁验收（2026-11-27）
+# Qt 6.11.2 mingw_64 / MinGW GCC 13.1.0 / QtTest 6.11.2
+
+== [1] 基线工程 ctest ==
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.31 sec
+
+== [2] 接入真实 SQLite 后 ctest ==
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   2.74 sec
+
+== [3] tst_c_pet 明细（含新增满级用例）==
+PASS   : TestPetManager::initTestCase()
+PASS   : TestPetManager::ct01_emptyWalletRefusesWithoutChanges()
+PASS   : TestPetManager::ct05_feedThenRestartKeepsValues()
+PASS   : TestPetManager::ct06_commitFailureRollsBackEverything()
+PASS   : TestPetManager::ct06_duplicateOperationIdDoesNotChargeTwice()
+PASS   : TestPetManager::ct06_eachClickIsItsOwnIntent()
+PASS   : TestPetManager::ct07_levelThresholds(0-to-10)
+PASS   : TestPetManager::ct07_levelThresholds(40-to-50)
+PASS   : TestPetManager::ct07_levelThresholds(45-to-55)
+PASS   : TestPetManager::ct07_levelThresholds(49-to-59)
+PASS   : TestPetManager::ct07_levelThresholds(140-to-150)
+PASS   : TestPetManager::ct07_levelThresholds(149-to-159)
+PASS   : TestPetManager::ct07_maxLevelRefusesFeedWithoutCharging()
+PASS   : TestPetManager::ct07_moodCapsAtOneHundred()
+PASS   : TestPetManager::signals_onlyOnAppliedChanges()
+PASS   : TestPetManager::pet_snapshotComesFromRepository()
+PASS   : TestPetManager::cleanupTestCase()
+Totals: 17 passed, 0 failed, 0 skipped, 0 blacklisted, 5ms
+
+== [4] tst_c_petpage 明细 ==
+PASS   : TestPetPage::initTestCase()
+PASS   : TestPetPage::defaults_showLv1ZeroCoins()
+PASS   : TestPetPage::labels_followRepositoryValues()
+PASS   : TestPetPage::feed_updatesLabelsAndFootnote()
+PASS   : TestPetPage::feed_insufficientKeepsEverything()
+PASS   : TestPetPage::levelUp_switchesArtAndKeepsProgress()
+PASS   : TestPetPage::maxLevel_hidesProgressAndShowsMaxed()
+PASS   : TestPetPage::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 686ms
