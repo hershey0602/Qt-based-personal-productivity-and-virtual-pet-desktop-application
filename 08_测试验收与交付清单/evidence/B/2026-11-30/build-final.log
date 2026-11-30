@@ -1,0 +1,6 @@
+[1/8] Automatic MOC and UIC for target fg_b_live_acceptance
+[2/7] Automatic MOC and UIC for target fg_tests_b_regression
+[3/6] Building CXX object tests/b/CMakeFiles/fg_b_live_acceptance.dir/live_acceptance.cpp.obj
+[4/6] Linking CXX executable tests\b\fg_b_live_acceptance.exe
+[5/6] Building CXX object tests/b/CMakeFiles/fg_tests_b_regression.dir/test_focus_regression.cpp.obj
+[6/6] Linking CXX executable tests\b\fg_tests_b_regression.exe

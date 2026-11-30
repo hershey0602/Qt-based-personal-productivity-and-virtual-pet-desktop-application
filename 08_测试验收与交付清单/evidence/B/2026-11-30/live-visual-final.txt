@@ -1,0 +1,11 @@
+********* Start testing of LiveAcceptance *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : LiveAcceptance::initTestCase() entering
+PASS   : LiveAcceptance::initTestCase()
+INFO   : LiveAcceptance::liveVisualsAndSettings() entering
+QINFO  : LiveAcceptance::liveVisualsAndSettings() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+PASS   : LiveAcceptance::liveVisualsAndSettings()
+INFO   : LiveAcceptance::cleanupTestCase() entering
+PASS   : LiveAcceptance::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 4918ms
+********* Finished testing of LiveAcceptance *********

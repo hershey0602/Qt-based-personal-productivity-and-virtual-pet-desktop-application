@@ -1,0 +1,45 @@
+********* Start testing of AcceptanceReview *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : AcceptanceReview::initTestCase() entering
+PASS   : AcceptanceReview::initTestCase()
+INFO   : AcceptanceReview::c_rewardFeedAndReopen() entering
+PASS   : AcceptanceReview::c_rewardFeedAndReopen()
+INFO   : AcceptanceReview::c_actualRewardRollbackThenRetry() entering
+PASS   : AcceptanceReview::c_actualRewardRollbackThenRetry()
+INFO   : AcceptanceReview::c_actualFeedRollbackThenRetry() entering
+PASS   : AcceptanceReview::c_actualFeedRollbackThenRetry()
+INFO   : AcceptanceReview::c_repeatFeedReturnsOriginalEventReceipt() entering
+PASS   : AcceptanceReview::c_repeatFeedReturnsOriginalEventReceipt()
+INFO   : AcceptanceReview::c_thresholdsAndMaxLevelMustStillFeed() entering
+QINFO  : AcceptanceReview::c_thresholdsAndMaxLevelMustStillFeed() MAX_LEVEL_FEED ok= false coins= 135 exp= 150 "≤º∂°“—æ≠¬˙º∂£¨≤ª”√‘ŸŒπ¿≤"
+FAIL!  : AcceptanceReview::c_thresholdsAndMaxLevelMustStillFeed() 'result.ok' returned FALSE. (C05/C-T07 requires feeding at Lv3 with -15 coins and +10 EXP)
+C:/Users/hi/Desktop/FocusGardenRepo-B/08_ÊµãËØïÈ™åÊî∂‰∏é‰∫§‰ªòÊ∏ÖÂçï/evidence/A/2026-11-29/acceptance.cpp(90) : failure location
+INFO   : AcceptanceReview::a_liveAssemblyAndSharedRefresh() entering
+QINFO  : AcceptanceReview::a_liveAssemblyAndSharedRefresh() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+QWARN  : AcceptanceReview::a_liveAssemblyAndSharedRefresh() QFontDatabase: Cannot find font directory D:/qt/6.11.2/mingw_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : AcceptanceReview::a_liveAssemblyAndSharedRefresh()
+INFO   : AcceptanceReview::c_realCrossPageBalanceAndFeed() entering
+PASS   : AcceptanceReview::c_realCrossPageBalanceAndFeed()
+INFO   : AcceptanceReview::d_failedSettingsWriteKeepsSnapshot() entering
+PASS   : AcceptanceReview::d_failedSettingsWriteKeepsSnapshot()
+INFO   : AcceptanceReview::bd_settingChangesApplyToNextRound() entering
+PASS   : AcceptanceReview::bd_settingChangesApplyToNextRound()
+INFO   : AcceptanceReview::b_restHasControllableSession() entering
+PASS   : AcceptanceReview::b_restHasControllableSession()
+INFO   : AcceptanceReview::d_currentRemovalMustStop() entering
+FAIL!  : AcceptanceReview::d_currentRemovalMustStop() Compared values are not the same
+   Actual   (music.snapshot().state): 1
+   Expected (PlaybackState::Stopped): 0
+C:/Users/hi/Desktop/FocusGardenRepo-B/08_ÊµãËØïÈ™åÊî∂‰∏é‰∫§‰ªòÊ∏ÖÂçï/evidence/A/2026-11-29/acceptance.cpp(157) : failure location
+INFO   : AcceptanceReview::b_freeFocusCanStart() entering
+QINFO  : AcceptanceReview::b_freeFocusCanStart() FREE_FOCUS true ""
+PASS   : AcceptanceReview::b_freeFocusCanStart()
+INFO   : AcceptanceReview::b_customDefaultChoiceIsApplied() entering
+PASS   : AcceptanceReview::b_customDefaultChoiceIsApplied()
+INFO   : AcceptanceReview::b_pendingRewardOffersRetry() entering
+PASS   : AcceptanceReview::b_pendingRewardOffersRetry()
+INFO   : AcceptanceReview::cleanupTestCase() entering
+PASS   : AcceptanceReview::cleanupTestCase()
+Totals: 14 passed, 2 failed, 0 skipped, 0 blacklisted, 3169ms
+********* Finished testing of AcceptanceReview *********
