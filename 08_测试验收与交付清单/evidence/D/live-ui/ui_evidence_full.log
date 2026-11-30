@@ -1,5 +1,6 @@
 LIVE_INIT_OK
-AUDIO wav=D:/qt_project/_fg_live_verify/build/test-audio/d_live_long.wav mp3=D:/qt_project/_fg_live_verify/build/test-audio/d_live_sample.mp3
+MAKE_WAV ok=1
+AUDIO wav=D:/qt_project/_d_harness/build/test-audio/d_live_long.wav mp3=D:/qt_project/_d_harness/build/test-audio/d_live_sample.mp3
 SHOT music_empty_1280x720 1280x720
 SHOT music_empty_1366x768 1366x768
 SHOT music_empty_1600x900 1600x900
@@ -13,15 +14,15 @@ AFTER_SELECT_DURATION duration=60000 seekable=1
 SHOT music_selected_1280x720 1280x720
 SHOT music_selected_1366x768 1366x768
 SHOT music_selected_1600x900 1600x900
-T01_DOUBLE_CLICK_PLAY state=1 position=464 duration=60000 seekable=1
+T01_DOUBLE_CLICK_PLAY state=1 position=371 duration=60000 seekable=1
 PROBE_DURATION t=400 state=1 position=835 duration=60000 seekable=1
 PROBE_DURATION t=800 state=1 position=1207 duration=60000 seekable=1
-PROBE_DURATION t=1200 state=1 position=1671 duration=60000 seekable=1
+PROBE_DURATION t=1200 state=1 position=1578 duration=60000 seekable=1
 PROBE_DURATION t=1600 state=1 position=2043 duration=60000 seekable=1
 PROBE_DURATION t=2000 state=1 position=2414 duration=60000 seekable=1
-PROBE_DURATION t=2400 state=1 position=2879 duration=60000 seekable=1
+PROBE_DURATION t=2400 state=1 position=2786 duration=60000 seekable=1
 PROBE_DURATION t=2800 state=1 position=3250 duration=60000 seekable=1
-PROBE_DURATION t=3200 state=1 position=3715 duration=60000 seekable=1
+PROBE_DURATION t=3200 state=1 position=3622 duration=60000 seekable=1
 SOLO_PLAYER duration=60000 status=0 media=2
 SHOT music_playing_1280x720 1280x720
 SHOT music_playing_1366x768 1366x768
@@ -30,13 +31,13 @@ T02_PAUSE state=2 frozen=1 delta=0 buttonText=播放
 SHOT music_paused_1280x720 1280x720
 SHOT music_paused_1366x768 1366x768
 SHOT music_paused_1600x900 1600x900
-T02_RESUME state=1 position=9938 advanced=1
-T04_SEEK target=30000 position=30743 delta=743 seekable=1
+T02_RESUME state=1 position=10031 advanced=1
+T04_SEEK target=30000 position=30650 delta=650 seekable=1
 SHOT music_seek_mid_1366x768 1366x768
 T04_VOLUME_0 value=0
 SHOT music_volume_0_1366x768 1366x768
 T04_VOLUME_100 value=100
-T02_CROSS_PAGE state=1 index_before=0 index_after=0 position_before=32600 position_after=35387 continued=1
+T02_CROSS_PAGE state=1 index_before=0 index_after=0 position_before=32507 position_after=35294 continued=1
 SHOT music_after_cross_page_1280x720 1280x720
 SHOT music_after_cross_page_1366x768 1366x768
 SHOT music_after_cross_page_1600x900 1600x900

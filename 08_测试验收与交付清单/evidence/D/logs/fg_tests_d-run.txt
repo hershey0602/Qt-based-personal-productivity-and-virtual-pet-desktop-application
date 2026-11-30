@@ -8,5 +8,5 @@ QWARN  : fg::DServicesTest::musicStartsEmptyAndKeepsFiles() qt.multimedia.ffmpeg
 PASS   : fg::DServicesTest::musicStartsEmptyAndKeepsFiles()
 PASS   : fg::DServicesTest::completionSoundHonoursDisabledSetting()
 PASS   : fg::DServicesTest::cleanupTestCase()
-Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 162ms
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 135ms
 ********* Finished testing of fg::DServicesTest *********

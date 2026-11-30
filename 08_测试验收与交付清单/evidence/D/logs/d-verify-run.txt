@@ -22,5 +22,5 @@ PASS   : fg::DServiceVerify::d_t07_preferencesPersist()
 PASS   : fg::DServiceVerify::d_t09_completionSoundSwitchAndDedup()
 PASS   : fg::DServiceVerify::d_t01b_mp3Playback()
 PASS   : fg::DServiceVerify::cleanupTestCase()
-Totals: 18 passed, 0 failed, 0 skipped, 0 blacklisted, 7407ms
+Totals: 18 passed, 0 failed, 0 skipped, 0 blacklisted, 5551ms
 ********* Finished testing of fg::DServiceVerify *********
