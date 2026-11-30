@@ -98,6 +98,7 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
 void FocusPage::refresh()
 {
     refreshView();
+    refreshTodayHistory();
     auto taskCombo = qobject_cast<QComboBox*>(component("focus.task"));
     if (taskCombo) {
         const auto current = services_.focus().config.taskId;
@@ -122,6 +123,9 @@ void FocusPage::refresh()
 
 void FocusPage::refreshTimerOnly(fg::FocusSnapshot snapshot)
 {
+    if (snapshot.state == FocusState::Idle || snapshot.state == FocusState::RewardPending
+        || snapshot.state == FocusState::Completed)
+        refreshTodayHistory();
     if (auto task = qobject_cast<QComboBox*>(component("focus.task"))) {
         QSignalBlocker blocker(task);
         int index = snapshot.config.taskId ? task->findData(*snapshot.config.taskId) : 0;
@@ -195,6 +199,54 @@ void FocusPage::refreshTimerOnly(fg::FocusSnapshot snapshot)
                                        ? QStringLiteral("保存失败")
                                        : rewardPending ? QStringLiteral("待结算")
                                                        : QStringLiteral("已完成"));
+    }
+}
+
+void FocusPage::refreshTodayHistory()
+{
+    auto container = component("focus.historyRows");
+    if (!container || !container->layout())
+        return;
+    while (auto item = container->layout()->takeAt(0)) {
+        if (auto widget = item->widget())
+            widget->deleteLater();
+        delete item;
+    }
+    const auto result = services_.statistics();
+    if (!result.ok) {
+        auto error = new QLabel(result.error.message, container);
+        error->setProperty("role", "error");
+        error->setWordWrap(true);
+        container->layout()->addWidget(error);
+        return;
+    }
+    bool hasHistory = false;
+    for (const auto& entry : result.value.history) {
+        const auto& session = entry.session;
+        if (session.endedLocalDate != QDate::currentDate())
+            continue;
+        hasHistory = true;
+        const auto title = session.taskTitleSnapshot.isEmpty()
+            ? QStringLiteral("自由专注") : session.taskTitleSnapshot;
+        const auto status = session.status == SessionStatus::Abandoned
+            ? QStringLiteral("已放弃")
+            : session.rewardState == RewardState::Pending ? QStringLiteral("待结算")
+                                                         : QStringLiteral("%1 金币").arg(entry.coins);
+        const auto time = session.endedAtUtc
+            ? session.endedAtUtc->toLocalTime().toString("HH:mm") : QString();
+        auto row = new QLabel(QStringLiteral("%1\n%2 · %3 分钟 · %4")
+                                  .arg(title, time).arg(session.elapsedSeconds / 60).arg(status),
+                              container);
+        row->setObjectName(QStringLiteral("focus_history_%1").arg(session.sessionId));
+        row->setWordWrap(true);
+        row->setProperty("role", "body");
+        container->layout()->addWidget(row);
+    }
+    if (!hasHistory) {
+        auto empty = new StateView(container);
+        empty->setState(":/fg/UI_ASSETS/states/state_empty_history.svg",
+                        QStringLiteral("今天还没有专注记录"));
+        container->layout()->addWidget(empty);
     }
 }
 }

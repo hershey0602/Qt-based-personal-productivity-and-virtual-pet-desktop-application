@@ -10,4 +10,6 @@ public slots:
 void refreshTimerOnly(fg::FocusSnapshot snapshot);
 signals:
 void statisticsRequested();
+private:
+void refreshTodayHistory();
 }; }

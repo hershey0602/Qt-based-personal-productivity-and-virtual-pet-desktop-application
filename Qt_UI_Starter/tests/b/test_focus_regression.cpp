@@ -875,6 +875,42 @@ private slots:
         QCOMPARE(edited.value->dueAtUtc, draft.dueAtUtc); QVERIFY(edited.value->completed);
         QCOMPARE(edited.value->createdAtUtc, first.value.createdAtUtc);
     }
+    void todayHistoryRendersPendingSettledAndAbandoned()
+    {
+        Fixture f; QVERIFY(f.opened.ok);
+        MainWindow window(f.services); window.show();
+        auto page = window.findChild<FocusPage*>(); QVERIFY(page);
+        auto history = page->component("focus.historyRows"); QVERIFY(history);
+        f.rewards.fail = true;
+        const auto start = f.focus.start(); QVERIFY(start.ok);
+        reachEnd(f.focus);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        auto row = history->findChild<QLabel*>("focus_history_" + start.value); QVERIFY(row);
+        QVERIFY(row->text().contains(QStringLiteral("自由专注")));
+        QVERIFY(row->text().contains(QStringLiteral("待结算")));
+        f.rewards.fail = false;
+        QVERIFY(f.services.retryFocusCompletion(start.value).ok);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        row = history->findChild<QLabel*>("focus_history_" + start.value); QVERIFY(row);
+        QVERIFY(row->text().contains(QStringLiteral("20 金币")));
+        window.navigate(PageId::Focus);
+        const auto output = qEnvironmentVariable("FG_B_EVIDENCE",
+            QDir::tempPath() + "/fg-b-regression-visuals");
+        QVERIFY(QDir().mkpath(output));
+        for (const auto size : {QSize(1280, 720), QSize(1366, 768), QSize(1600, 900)}) {
+            window.resize(size); QTest::qWait(100);
+            QVERIFY(window.grab().save(output + QString("/controlled_today_history_settled_%1x%2.png")
+                                                       .arg(size.width()).arg(size.height())));
+        }
+        window.navigate(PageId::Dashboard);
+        QVERIFY(f.focus.prepareNextRound(FocusMode::Focus).ok);
+        const auto abandoned = f.focus.start(); QVERIFY(abandoned.ok);
+        QVERIFY(f.focus.abandon(abandoned.value).ok);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        row = history->findChild<QLabel*>("focus_history_" + abandoned.value); QVERIFY(row);
+        QVERIFY(row->text().contains(QStringLiteral("已放弃")));
+        QVERIFY(window.close());
+    }
 };
 }
 
