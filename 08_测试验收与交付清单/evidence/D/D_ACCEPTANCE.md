@@ -12,7 +12,7 @@
 | D-F02 Live 界面与异常验收 | 已执行；过程中发现并修复 2 个新缺陷（见第三节） |
 | D-F03 证据与登记 | 已提交三尺寸截图、日志、测试统计与全组清单 |
 | 共同验收（D-T08/T09/T10 自然完成链路） | 部分：服务级通过，真实跨角色链路待联测 |
-| D-T12 异机部署 | 无第二台电脑，登记待执行；脚本核对与 Release 打包已完成 |
+| D-T12 异机部署 | **通过（异机）**：LAPTOP-LUF5CO9V（ThinkPad T14p，Ultra 9 285H/64GB/Win11 26300，未装 Qt）启动、图片、数据库、本地音频、设置重启恢复全部通过 |
 
 ## 二、Live 验收入口
 
@@ -44,7 +44,7 @@
 | D-T09 | 待联测（本轮已确认用例存在但未等待） | B 的 `tests/b/live_acceptance.cpp::real25MinutesAndLiveRestart`（`fg_b_live_acceptance`） | 该用例在真实 25 分钟会话结束后断言"当前轮 plannedSeconds 仍为 1500、`prepareNextRound` 后为 3000/600"。本轮实际启动过该程序，日志可见 `REAL25_START/PAUSE/RESUME` 与倒计时正常，但未等待 25 分钟即终止，**不作为通过证据**；D 侧设置持久化已由 D-T07 覆盖 |
 | D-T10 | 部分 | `d_t09_completionSoundSwitchAndDedup`；`fg_tests_d` 的 `completionSoundHonoursDisabledSetting` | 服务级：同 sessionId 去重、开关关闭不播；**自然完成→保存→播提示音的真实链路未联测**（需 B 的完成记录实际落库） |
 | D-T11 | 部分 | 本文档第五节 | 全组清单已建；A/B 已合并项按各自证据登记，跨角色用例待联测 |
-| D-T12 | 未执行（异机） | `Qt_UI_Starter/deployment/deploy.ps1`；`logs/deploy-check.txt`；`deploy-smoke_dashboard_1280x720.png` | 无第二台未装 Qt 的电脑；已完成脚本核对、Release 打包，并在**去掉 PATH 中所有 Qt/MinGW 目录**的本机上冒烟通过（exit 0、界面可出图、Live 数据库初始化成功、FFmpeg 音频后端加载）。本机冒烟不等于异机通过 |
+| D-T12 | **通过（异机）** | `d-t12-LAPTOP-LUF5CO9V/`（`00_summary.txt` + 9 张截图 + `app.ini` + `focusgarden.sqlite`）；`logs/deploy-check.txt` | 目标机 LAPTOP-LUF5CO9V 与开发机不同机：Windows 11 家庭中文版 26300、ThinkPad T14p Gen 3、Ultra 9 285H、64GB、3072×1920/200%。`where windeployqt` 提示找不到（无 Qt），产物整目录拷贝后：启动正常、SVG 图标正常、`focusgarden.sqlite` 生成 48KB、本地 wav 真实播放、设置改 50/10/关并重启后保持。本机冒烟另见 `logs/deploy-check.txt` |
 
 ## 五、全组验收清单（D-T11）
 
@@ -59,7 +59,7 @@
 | 自然完成→保存→奖励唯一流水→总览/宠物/统计 | 未联测 | — | B/C/D | — | 待联测 |
 | C 宠物成长/喂养/等级 | 未合并，未联测 | `origin/feature/c-pet-reward-growth` | C | — | 待 C 合并 |
 | 跨角色：跨页音乐、设置下一轮、重启/退出 | 部分（跨页音乐、重启已过；设置下一轮未复核） | `T02_CROSS_PAGE`、`RESTART_*` | B/C/D | — | 待联测 |
-| 异机启动/图片/数据库/音频 | 未执行 | — | D | — | 待第二台电脑 |
+| 异机启动/图片/数据库/音频 | 通过（LAPTOP-LUF5CO9V） | `d-t12-LAPTOP-LUF5CO9V/` | D | — | 已完成 |
 
 ## 六、构建与测试统计
 
@@ -83,4 +83,5 @@ mp3 用例只有在 `FG_MP3_PATH` 指向真实 mp3 时才执行；本轮已指�
 | `logs/d-verify-run.txt` | 独立验证 19 条逐条结果（真实 wav/mp3 解码、ffmpeg 输出、写失败回滚） |
 | `logs/fg_tests_d-run.txt` | 主工程 D 测试 6 条结果 |
 | `logs/deploy-check.txt`、`deploy-smoke_dashboard_1280x720.png` | 部署脚本核对、Release 打包与去 Qt PATH 冒烟 |
+| `d-t12-LAPTOP-LUF5CO9V/` | 异机验收：目标机系统/分辨率、Qt 未安装证明、启动、播放、设置前后与重启、数据目录截图，附 `app.ini` 与 `focusgarden.sqlite` |
 | `D_UI_live_blocked.png`、`D_UI_demo_mock.png`（2026-11-27） | **历史证据**：旧版 Live 阻塞与 Demo 拦截，不代表当前版本 |

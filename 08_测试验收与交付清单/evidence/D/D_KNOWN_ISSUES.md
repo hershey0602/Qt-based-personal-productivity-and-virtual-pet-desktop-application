@@ -12,7 +12,7 @@
 | 6 | 音频格式与边界场景覆盖不全 | 导入 `.flac`/`.m4a`/超长文件；播放前或播放中移动/删除磁盘文件；无音频输出设备 | 可能解码失败、进度异常或无提示 | 自动化只覆盖 `.wav`/`.mp3`；损坏文件已覆盖（单次提示）；上述场景未单独验证 | D | 未覆盖（验收记录已声明） |
 | 7 | 不可 seek 媒体的 UI 禁用未用真实样本验证 | 播放一个天然不可 seek 的媒体 | 无法证明"禁用 + 合理错误"在真实媒体上成立 | `seekable` 联动已随 D-F02-1 修复正确；缺少真实不可 seek 样本 | D | 部分覆盖 |
 | 8 | D-T09/D-T10 未联测 | — | 下一轮默认联动、自然完成播放提示音无本轮真实数据 | D-T08 已补 `d_t08_saveFailureKeepsMemoryAndSignals` 并复跑通过；D-T09 只能由 B 的 `real25MinutesAndLiveRestart` 覆盖，需要真实等待 25 分钟，本轮仅确认用例可启动后终止 | D/B | 待联测 |
-| 9 | 异机部署未执行 | — | 交付清单"另一台未装 Qt 的电脑运行"未满足 | 无第二台机器；已完成 `deploy.ps1` 核对（Kit 路径、Qt6Sql、qsqlite 驱动、windeployqt 两次依赖扫描）、Release 打包与去 Qt PATH 的本机冒烟 | D | 待执行（已登记） |
+| 9 | ~~异机部署未执行~~ | — | 已在 LAPTOP-LUF5CO9V（未装 Qt 的 ThinkPad T14p / Win11 26300）完成启动、图片、数据库、本地音频与设置重启保持 | 见 `d-t12-LAPTOP-LUF5CO9V/`；`where windeployqt` 在该机找不到，产物自带依赖可运行 | D | 已通过（异机） |
 | 10 | 合并 main 后工作区出现 3 个仅行尾差异的文件 | `git status` 可见 `StatisticsService.cpp`、`Migrations.cpp`、`Migrations.h` | 无功能影响，但会干扰 `git add .` | 属 B 的文件，D 不提交、不改写；已验证"忽略空白后无差异" | D（记录） | 已识别，不提交 |
 | 11 | C 的宠物分支尚未合并 | `git branch -r` | 总览/宠物/统计的跨角色联测无法完成 | 待 C 提交 PR 并合并 | C | 待处理 |
 
