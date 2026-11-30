@@ -11,7 +11,7 @@
 | D-F01 移除当前曲保持停止 | 已修复，服务级 5 条矩阵 + Live 实测通过 |
 | D-F02 Live 界面与异常验收 | 已执行；过程中发现并修复 2 个新缺陷（见第三节） |
 | D-F03 证据与登记 | 已提交三尺寸截图、日志、测试统计与全组清单 |
-| 共同验收（D-T08/T09/T10 自然完成链路） | 部分：服务级通过，真实跨角色链路待联测 |
+| 共同验收（D-T08/T09/T10） | 部分：设置和音效服务级已有验证，真实跨角色链路待联测 |
 | D-T12 异机部署 | **通过（异机）**：LAPTOP-LUF5CO9V（ThinkPad T14p，Ultra 9 285H/64GB/Win11 26300，未装 Qt）启动、图片、数据库、本地音频、设置重启恢复全部通过 |
 
 ## 二、Live 验收入口
@@ -40,9 +40,9 @@
 | D-T05 | **通过（Live + 服务级）** | `live-ui/music_removed_stopped_*`、`music_error_badfile_dialog.png`、`music_after_badfile_*`；`F01_REMOVE_CURRENT(state=0 position=0)`、`F01_REMOVE_AFTER_900MS(state=0)`；`d_f01_*` 5 条 | 播放中移除当前曲：立即停止、位置归零、选中相邻项但不续播，900ms 观察期后未回到 Playing；损坏 mp3 播放时只弹一次"音频文件不可用"，观察期无错误风暴、无崩溃。播放前/播放中移动或删除磁盘文件的独立用例仍缺 |
 | D-T06 | **通过（Live）** | `ui_evidence_restart.log`：`RESTART_MUSIC tracks=2 current=none state=0 volume=100 position=0`；`live-ui/music_after_restart_*`；`d_t06_rebuildRestoresWithoutAutoplay` | 重启后歌单与音量恢复，未自动播放；数据仅在应用数据目录，仓库不含歌曲 |
 | D-T07 | **通过（Live）** | `T07_SETTINGS_SAVED focus=50 rest=10 sound=0`、`T07_SETTINGS_AFTER_PAGE_SWITCH`、`RESTART_PREFS focus=50 rest=10 sound=0`；`live-ui/settings_changed_*`、`settings_after_restart_*` | 三项改动即保存、无保存按钮；切页与重启值一致；页面渲染用 `QSignalBlocker` 不反向写配置 |
-| D-T08 | **通过（服务级，本轮复跑）** | `d_t08_saveFailureKeepsMemoryAndSignals`（`logs/d-verify-run.txt`） | 设置文件父级不可写时：`savePreferences` 返回失败且错误信息非空、`preferencesChanged` 计数 0、内存值保持旧值、磁盘无配置文件；连续两次失败不会变成"部分成功"。界面侧"控件恢复旧值/只一次提示"由 SettingsPage 在失败分支回填（本轮未单独点按） |
-| D-T09 | 待联测（本轮已确认用例存在但未等待） | B 的 `tests/b/live_acceptance.cpp::real25MinutesAndLiveRestart`（`fg_b_live_acceptance`） | 该用例在真实 25 分钟会话结束后断言"当前轮 plannedSeconds 仍为 1500、`prepareNextRound` 后为 3000/600"。本轮实际启动过该程序，日志可见 `REAL25_START/PAUSE/RESUME` 与倒计时正常，但未等待 25 分钟即终止，**不作为通过证据**；D 侧设置持久化已由 D-T07 覆盖 |
-| D-T10 | 部分 | `d_t09_completionSoundSwitchAndDedup`；`fg_tests_d` 的 `completionSoundHonoursDisabledSetting` | 服务级：同 sessionId 去重、开关关闭不播；**自然完成→保存→播提示音的真实链路未联测**（需 B 的完成记录实际落库） |
+| D-T08 | 待联测 | B 的 `tests/b/live_acceptance.cpp::real25MinutesAndLiveRestart` | 当前轮计划不变、下一轮采用新默认值；此前运行未等待 25 分钟结束，不计通过。 |
+| D-T09 | 部分 | `d_t08_saveFailureKeepsMemoryAndSignals`、`d_t09_completionSoundSwitchAndDedup`（`logs/d-verify-run.txt`） | 设置写失败服务回滚和提示音开关、去重已验证；设置页失败回填及自然完成后播放提示音的真实跨角色链路待联测。音量保存失败页面回滚另见本次补修记录。 |
+| D-T10 | 部分 | `settings_live.png`、`settings_after_navigation.png`；`d-volume-ui-test.txt` | Live 设置页仅三项可改，数据说明只读；本次验证文案、切页及刷新。完整设置失败界面交互仍待联测。 |
 | D-T11 | 部分 | 本文档第五节 | 全组清单已建；A/B 已合并项按各自证据登记，跨角色用例待联测 |
 | D-T12 | **通过（异机）** | `d-t12-LAPTOP-LUF5CO9V/`（`00_summary.txt` + 9 张截图 + `app.ini` + `focusgarden.sqlite`）；`logs/deploy-check.txt` | 目标机 LAPTOP-LUF5CO9V 与开发机不同机：Windows 11 家庭中文版 26300、ThinkPad T14p Gen 3、Ultra 9 285H、64GB、3072×1920/200%。`where windeployqt` 提示找不到（无 Qt），产物整目录拷贝后：启动正常、SVG 图标正常、`focusgarden.sqlite` 生成 48KB、本地 wav 真实播放、设置改 50/10/关并重启后保持。本机冒烟另见 `logs/deploy-check.txt` |
 
