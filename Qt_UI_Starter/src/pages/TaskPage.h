@@ -1,7 +1,7 @@
 #pragma once
 #include "ui/Components.h"
 #include <optional>
-namespace fg { class TaskPage : public LayoutPage {
+namespace fg { class FG_UI_EXPORT TaskPage : public LayoutPage {
 Q_OBJECT
 public:
 explicit TaskPage(fg::AppServices& services,QWidget* parent=nullptr);

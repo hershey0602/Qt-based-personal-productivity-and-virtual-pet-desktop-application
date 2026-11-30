@@ -1,6 +1,6 @@
 #pragma once
 #include "ui/Components.h"
-namespace fg { class FocusPage : public LayoutPage {
+namespace fg { class FG_UI_EXPORT FocusPage : public LayoutPage {
 Q_OBJECT
 public:
 explicit FocusPage(fg::AppServices& services,QWidget* parent=nullptr);

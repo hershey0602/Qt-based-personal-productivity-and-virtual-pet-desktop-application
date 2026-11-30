@@ -1,4 +1,5 @@
 #include "FocusPage.h"
+#include "ui/ConfirmDialog.h"
 
 namespace fg {
 FocusPage::FocusPage(AppServices& services, QWidget* parent)
@@ -14,9 +15,16 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
             config.mode = action == QStringLiteral("mode.rest") ? FocusMode::Rest : FocusMode::Focus;
             config.durationSource = DurationSource::ExplicitSelection;
             showResult(services_.configureFocus(config));
+            refreshTimerOnly(services_.focus());
         } else if (action == QStringLiteral("mode.custom")) {
-            if (auto custom = component("focus.customMinutes"))
-                custom->setVisible(true);
+            if (auto custom = qobject_cast<QComboBox*>(component("focus.customMinutes"))) {
+                auto config = services_.focus().config;
+                config.mode = FocusMode::Custom;
+                config.minutes = custom->currentText().toInt();
+                config.durationSource = DurationSource::ExplicitSelection;
+                showResult(services_.configureFocus(config));
+                refreshTimerOnly(services_.focus());
+            }
         } else if (action == QStringLiteral("focus.start")) {
             const auto result = services_.startFocus();
             showResult({result.ok, result.error});
@@ -32,19 +40,25 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
             const auto snapshot = services_.focus();
             if (!snapshot.sessionId)
                 return;
-            auto dialog = new QDialog(this);
-            dialog->setWindowTitle(QStringLiteral("放弃专注"));
-            auto layout = new QVBoxLayout(dialog);
-            layout->addWidget(new QLabel(QStringLiteral("确定放弃本轮专注吗？放弃后不会获得金币。"), dialog));
-            auto buttons = new QDialogButtonBox(QDialogButtonBox::Cancel | QDialogButtonBox::Ok, dialog);
-            buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("放弃"));
-            buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
-            layout->addWidget(buttons);
-            connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
-            connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
-            if (dialog->exec() == QDialog::Accepted)
-                showResult(services_.abandonFocus(*snapshot.sessionId));
-            dialog->deleteLater();
+            ConfirmDialog dialog(QStringLiteral("放弃专注"),
+                                 QStringLiteral("确定放弃本轮专注吗？放弃后不会获得金币。"),
+                                 QStringLiteral("放弃"), this);
+            dialog.setCommitAction([this, id = *snapshot.sessionId] {
+                const auto current = services_.focus();
+                if (current.state == FocusState::Idle && !current.sessionId)
+                    return OperationResult{true, {}};
+                if (current.sessionId != id)
+                    return OperationResult{false, {AppErrorCode::StaleSession,
+                                           QStringLiteral("会话已改变，请重新确认"), {}}};
+                // A completed record is never overwritten by an older confirmation.
+                if (current.state == FocusState::Completed
+                    || current.state == FocusState::RewardPending)
+                    return OperationResult{true, {}};
+                if (current.state == FocusState::SaveFailed)
+                    return services_.retryFocusCompletion(id);
+                return services_.abandonFocus(id);
+            });
+            dialog.exec();
         } else if (action == QStringLiteral("focus.retry")) {
             const auto snapshot = services_.focus();
             if (snapshot.sessionId)
@@ -62,6 +76,7 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
                 config.minutes = combo->currentText().toInt();
                 config.durationSource = DurationSource::ExplicitSelection;
                 showResult(services_.configureFocus(config));
+                refreshTimerOnly(services_.focus());
             });
     connect(qobject_cast<QComboBox*>(component("focus.task")),
             &QComboBox::currentIndexChanged, this, [this](int index) {
@@ -107,6 +122,29 @@ void FocusPage::refresh()
 
 void FocusPage::refreshTimerOnly(fg::FocusSnapshot snapshot)
 {
+    if (auto task = qobject_cast<QComboBox*>(component("focus.task"))) {
+        QSignalBlocker blocker(task);
+        int index = snapshot.config.taskId ? task->findData(*snapshot.config.taskId) : 0;
+        if (index < 0 && snapshot.config.taskId) {
+            const auto stored = services_.task(*snapshot.config.taskId);
+            const auto title = !snapshot.taskTitleSnapshot.isEmpty()
+                ? snapshot.taskTitleSnapshot
+                : stored.ok && stored.value ? stored.value->title : QStringLiteral("关联任务");
+            task->addItem(title, *snapshot.config.taskId);
+            index = task->count() - 1;
+        }
+        task->setCurrentIndex(index >= 0 ? index : 0);
+    }
+    if (auto custom = qobject_cast<QComboBox*>(component("focus.customMinutes"))) {
+        QSignalBlocker blocker(custom);
+        if (snapshot.config.mode == FocusMode::Custom)
+            custom->setCurrentText(QString::number(snapshot.config.minutes));
+        custom->setVisible(snapshot.config.mode == FocusMode::Custom);
+    }
+    if (auto rest = qobject_cast<QPushButton*>(component("focus.rest")))
+        rest->setText(QStringLiteral("休息 %1 分钟").arg(
+            snapshot.config.mode == FocusMode::Rest ? snapshot.config.minutes
+                                                   : services_.preferences().defaultRestMinutes));
     for (auto ring : findChildren<TimerRing*>())
         ring->setSnapshot(snapshot);
     if (auto reward = qobject_cast<QLabel*>(component("focus.rewardValue")))
@@ -127,10 +165,17 @@ void FocusPage::refreshTimerOnly(fg::FocusSnapshot snapshot)
             widget->setEnabled(enabled);
         }
     }
-    if (auto retry = component("focus.retry"))
-        retry->setEnabled(snapshot.state == FocusState::SaveFailed);
+    const bool saveFailed = snapshot.state == FocusState::SaveFailed;
+    const bool rewardPending = snapshot.state == FocusState::RewardPending;
+    if (auto retry = qobject_cast<QPushButton*>(component("focus.retry"))) {
+        retry->setEnabled(saveFailed || rewardPending);
+        retry->setText(rewardPending ? QStringLiteral("重试结算") : QStringLiteral("重试保存"));
+    }
+    if (auto error = qobject_cast<QLabel*>(component("focus.error")))
+        error->setText(rewardPending ? QStringLiteral("专注已保存，奖励待结算。请重试结算。")
+                                    : QStringLiteral("专注记录保存失败，请重试保存。"));
     if (auto errorRow = component("focus.errorRow"))
-        errorRow->setVisible(snapshot.state == FocusState::SaveFailed);
+        errorRow->setVisible(saveFailed || rewardPending);
     const bool planEditable = snapshot.state == FocusState::Idle
                               || snapshot.state == FocusState::Completed;
     for (const QString& id : {QStringLiteral("focus.mode25"), QStringLiteral("focus.mode50"),
@@ -148,7 +193,8 @@ void FocusPage::refreshTimerOnly(fg::FocusSnapshot snapshot)
                                    ? QStringLiteral("已暂停")
                                    : snapshot.state == FocusState::SaveFailed
                                        ? QStringLiteral("保存失败")
-                                       : QStringLiteral("等待处理"));
+                                       : rewardPending ? QStringLiteral("待结算")
+                                                       : QStringLiteral("已完成"));
     }
 }
 }

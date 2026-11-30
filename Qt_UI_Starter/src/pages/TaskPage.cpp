@@ -2,6 +2,21 @@
 
 namespace fg {
 namespace {
+class TaskRow : public QFrame
+{
+public:
+    using QFrame::QFrame;
+    std::function<void()> select;
+protected:
+    void mouseReleaseEvent(QMouseEvent* event) override
+    {
+        QFrame::mouseReleaseEvent(event);
+        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint())
+            && select)
+            select();
+    }
+};
+
 QString categoryText(TaskCategory category)
 {
     return category == TaskCategory::Study ? QStringLiteral("学习")
@@ -105,7 +120,9 @@ void TaskPage::renderRows(const QVector<Task>& tasks)
     clearLayout(container->layout());
 
     for (const auto& task : tasks) {
-        auto row = new QFrame(container);
+        auto row = new TaskRow(container);
+        row->setObjectName(QStringLiteral("task_row_%1").arg(task.id));
+        row->select = [this, id = task.id] { selectTask(id); };
         row->setProperty("role", selectedTaskId_ && *selectedTaskId_ == task.id
                                    ? "taskSelected"
                                    : task.completed ? "taskDone" : "taskRow");
@@ -125,6 +142,7 @@ void TaskPage::renderRows(const QVector<Task>& tasks)
                                         dueText(task.dueAtUtc)),
                                row);
         meta->setProperty("role", "muted");
+        meta->setAttribute(Qt::WA_TransparentForMouseEvents);
         text->addWidget(title);
         text->addWidget(meta);
         layout->addLayout(text, 1);

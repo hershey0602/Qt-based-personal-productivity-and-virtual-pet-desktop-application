@@ -6,7 +6,7 @@
 class QSqlQuery;
 
 namespace fg {
-class Repository : public IRepository {
+class FG_UI_EXPORT Repository : public IRepository {
  Q_OBJECT
 public:
  explicit Repository(QObject* parent=nullptr);

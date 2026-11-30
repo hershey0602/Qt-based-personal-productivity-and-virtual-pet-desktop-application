@@ -1,7 +1,7 @@
 #pragma once
 #include "contracts/ServicePorts.h"
 namespace fg {
-class TaskManager : public ITaskService {
+class FG_UI_EXPORT TaskManager : public ITaskService {
  Q_OBJECT
 public:
  explicit TaskManager(IRepository& repository, QObject* parent=nullptr);

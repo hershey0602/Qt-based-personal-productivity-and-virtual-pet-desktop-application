@@ -1,7 +1,7 @@
 #pragma once
 #include "contracts/ServicePorts.h"
 namespace fg {
-class StatisticsService : public IStatisticsService {
+class FG_UI_EXPORT StatisticsService : public IStatisticsService {
  Q_OBJECT
 public:
  explicit StatisticsService(IRepository& repository, QObject* parent=nullptr);

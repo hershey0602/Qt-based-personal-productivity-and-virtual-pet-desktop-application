@@ -52,7 +52,6 @@ Result<Task> TaskManager::saveTask(const TaskDraft& draft, std::optional<TaskId>
         result = repository_.createTask(draft);
     }
     if (result.ok) emit tasksChanged();
-    else emit errorOccurred(result.error);
     return result;
 }
 
@@ -61,7 +60,6 @@ OperationResult TaskManager::setTaskDone(TaskId id, bool completed)
     if (id <= 0) return {false, validationError(QStringLiteral("任务编号无效"))};
     auto result = repository_.setTaskDone(id, completed);
     if (result.ok) emit tasksChanged();
-    else emit errorOccurred(result.error);
     return result;
 }
 
@@ -70,7 +68,6 @@ OperationResult TaskManager::softDeleteTask(TaskId id)
     if (id <= 0) return {false, validationError(QStringLiteral("任务编号无效"))};
     auto result = repository_.softDeleteTask(id);
     if (result.ok) emit tasksChanged();
-    else emit errorOccurred(result.error);
     return result;
 }
 }

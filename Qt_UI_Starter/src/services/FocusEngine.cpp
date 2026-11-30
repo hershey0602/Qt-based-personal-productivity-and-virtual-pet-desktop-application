@@ -75,7 +75,7 @@ Result<SessionId> FocusEngine::start()
     if (snapshot_.config.minutes <= 0)
         return {false, {}, {AppErrorCode::Validation, QStringLiteral("专注时长无效"), {}}};
 
-    QString title;
+    QString title = QStringLiteral("");
     if (snapshot_.config.taskId) {
         auto task = repository_.task(*snapshot_.config.taskId);
         if (!task.ok) return {false, {}, task.error};
@@ -88,16 +88,17 @@ Result<SessionId> FocusEngine::start()
     snapshot_.remainingSeconds = snapshot_.plannedSeconds;
     snapshot_.taskTitleSnapshot = title;
     accumulatedMs_ = 0;
+    const SessionId id = QUuid::createUuid().toString(QUuid::WithoutBraces).toLower();
     if (snapshot_.config.mode == FocusMode::Rest) {
+        snapshot_.sessionId = id;
         ticking_ = true;
         snapshot_.state = FocusState::Running;
         elapsed_.start();
         timer_.start();
         publish();
-        return {true, {}, {}};
+        return {true, id, {}};
     }
 
-    const SessionId id = QUuid::createUuid().toString(QUuid::WithoutBraces).toLower();
     const QDateTime now = QDateTime::currentDateTimeUtc();
     FocusSession session;
     session.sessionId = id;
@@ -131,7 +132,7 @@ OperationResult FocusEngine::pause(const SessionId& expectedSessionId)
             expectedSessionId, SessionStatus::Paused, seconds, QDateTime::currentDateTimeUtc());
         if (!saved.ok) return saved;
     }
-    accumulatedMs_ = seconds * 1000;
+    accumulatedMs_ += elapsed_.elapsed();
     ticking_ = false;
     timer_.stop();
     snapshot_.state = FocusState::Paused;
@@ -185,10 +186,7 @@ OperationResult FocusEngine::retryCompletionSave(const SessionId& expectedSessio
     if (snapshot_.state != FocusState::SaveFailed || snapshot_.sessionId != expectedSessionId)
         return fail(AppErrorCode::InvalidState, QStringLiteral("当前没有可重试的完成记录"));
     const auto result = repository_.completeSession(pendingCompletion_);
-    if (!result.ok) {
-        emit errorOccurred(result.error);
-        return result;
-    }
+    if (!result.ok) return result;
     snapshot_.state = FocusState::RewardPending;
     lastCompletion_ = CompletionResult{expectedSessionId, snapshot_.plannedSeconds / 60,
                                        0, RewardState::Pending};
@@ -210,8 +208,9 @@ void FocusEngine::applySettlementSuccess(const SettlementReceipt& receipt)
 
 void FocusEngine::applySettlementFailure(const SessionId& id, const AppError& error)
 {
+    Q_UNUSED(error);
     if (snapshot_.sessionId == id && snapshot_.state == FocusState::RewardPending)
-        emit errorOccurred(error);
+        publish();
 }
 
 void FocusEngine::onPreferencesChanged(fg::Preferences preferences)
@@ -257,6 +256,7 @@ void FocusEngine::onTick()
         if (snapshot_.config.mode == FocusMode::Rest) {
             stopTimer();
             snapshot_.state = FocusState::Idle;
+            snapshot_.sessionId.reset();
             snapshot_.remainingSeconds = snapshot_.plannedSeconds;
             emit restFinished();
             publish();

@@ -5,7 +5,7 @@
 #include <QTimer>
 
 namespace fg {
-class FocusEngine : public IFocusEngine {
+class FG_UI_EXPORT FocusEngine : public IFocusEngine {
  Q_OBJECT
 public:
  explicit FocusEngine(IRepository& repository, ISettingsService& settings, QObject* parent=nullptr);
@@ -25,6 +25,7 @@ void onPreferencesChanged(fg::Preferences preferences) override;
 private slots:
 void onTick();
 private:
+friend class FocusRegressionTests;
 IRepository& repository_;
 ISettingsService& settings_;
 QTimer timer_;

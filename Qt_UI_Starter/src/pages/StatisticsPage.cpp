@@ -44,8 +44,12 @@ void StatisticsPage::refresh()
         table->setItem(row, 1, new QTableWidgetItem(task));
         table->setItem(row, 2, new QTableWidgetItem(
                                    QStringLiteral("%1 分钟").arg(session.elapsedSeconds / 60)));
-        table->setItem(row, 3, new QTableWidgetItem(sessionStatusText(session.status)));
-        table->setItem(row, 4, new QTableWidgetItem(QStringLiteral("%1").arg(item.coins)));
+        const bool pending = session.status == SessionStatus::Completed
+                             && session.rewardState == RewardState::Pending;
+        table->setItem(row, 3, new QTableWidgetItem(
+            pending ? QStringLiteral("待结算") : sessionStatusText(session.status)));
+        table->setItem(row, 4, new QTableWidgetItem(
+            pending ? QStringLiteral("待结算") : QString::number(item.coins)));
     }
     table->resizeRowsToContents();
 }

@@ -202,7 +202,8 @@ OperationResult Repository::insertRunningSession(const FocusSession& value)
         "VALUES(:id,:task,:title,:mode,:planned,:elapsed,:started,:updated,:status,:reward)"));
     query.bindValue(":id", value.sessionId);
     query.bindValue(":task", value.taskId ? QVariant(*value.taskId) : QVariant());
-    query.bindValue(":title", value.taskTitleSnapshot);
+    query.bindValue(":title", value.taskTitleSnapshot.isNull()
+                                  ? QStringLiteral("") : value.taskTitleSnapshot);
     query.bindValue(":mode", static_cast<int>(value.mode));
     query.bindValue(":planned", value.plannedSeconds);
     query.bindValue(":elapsed", value.elapsedSeconds);
