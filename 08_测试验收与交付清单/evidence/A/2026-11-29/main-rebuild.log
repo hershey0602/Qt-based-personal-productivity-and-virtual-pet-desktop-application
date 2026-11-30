@@ -1,0 +1,13 @@
+[0/1] Re-running CMake...
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (2.7s)
+-- Generating done (1.2s)
+-- Build files have been written to: S:/build-a-final
+[1/12] Automatic MOC and UIC for target fg_ui
+[2/11] Automatic RCC for layouts.generated.qrc
+[3/11] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/EJRQKI7XPS/qrc_layouts.generated.cpp.obj
+[4/11] Linking CXX shared library libfg_ui.dll
+[5/11] Automatic MOC and UIC for target FocusGarden
+[6/10] Automatic MOC and UIC for target fg_tests
+[7/9] Linking CXX executable FocusGarden.exe
+[8/9] Linking CXX executable fg_tests.exe

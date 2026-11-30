@@ -56,6 +56,12 @@ endforeach()
 file(APPEND "${FG_LAYOUT_QRC}" "</qresource></RCC>")
 add_library(fg_ui SHARED ${FG_SRC} "${FG_DESIGN}/resources.qrc" "${FG_LAYOUT_QRC}")
 set_target_properties(fg_ui PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+if(MINGW)
+ # MinGW does not implement CMake's MSVC auto-export path. Include concrete
+ # member services in the import library without changing their business code.
+ target_link_options(fg_ui PRIVATE "-Wl,--export-all-symbols")
+endif()
+target_compile_definitions(fg_ui PRIVATE FG_UI_BUILD)
 target_include_directories(fg_ui PUBLIC "${CMAKE_CURRENT_LIST_DIR}/src")
 target_link_libraries(fg_ui PUBLIC Qt6::Core Qt6::Widgets Qt6::Svg Qt6::Multimedia Qt6::Sql)
 add_executable(FocusGarden WIN32 src/main.cpp)
@@ -65,7 +71,43 @@ if(BUILD_TESTING)
  add_executable(fg_tests tests/test_shell.cpp)
  target_link_libraries(fg_tests PRIVATE fg_ui Qt6::Test)
  add_test(NAME shell COMMAND fg_tests -platform offscreen)
+ # The unmerged main still contains service placeholders. Enable Live tests
+ # automatically once all three members' delivered test sources are present.
+ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/b/test_repository.cpp"
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/c/tst_pet.cpp"
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/d/test_d_services.cpp")
+  target_compile_definitions(fg_tests PRIVATE FG_TEST_LIVE_SERVICES)
+  message(STATUS "A Live service regression tests enabled")
+ endif()
  foreach(role b c d integration)
   add_subdirectory(tests/${role})
  endforeach()
+ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/d/test_d_services.cpp" AND NOT TARGET fg_tests_d)
+  add_executable(fg_tests_d tests/d/test_d_services.cpp)
+  target_link_libraries(fg_tests_d PRIVATE fg_ui Qt6::Test)
+  add_test(NAME d_services COMMAND fg_tests_d -platform offscreen)
+ endif()
+ # Derive Windows runtime lookup from the selected Kit and build targets.
+ # Apply recursively, including member tests registered in subdirectories.
+ function(fg_test_runtime directory)
+  get_property(tests DIRECTORY "${directory}" PROPERTY TESTS)
+  if(tests)
+   set(runtime
+    "PATH=path_list_prepend:$<TARGET_FILE_DIR:fg_ui>"
+    "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>"
+    "QT_PLUGIN_PATH=set:$<TARGET_FILE_DIR:Qt6::Core>/../plugins")
+   if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    set_tests_properties(${tests} DIRECTORY "${directory}" PROPERTIES ENVIRONMENT_MODIFICATION "${runtime}")
+   elseif(directory STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set_tests_properties(${tests} PROPERTIES ENVIRONMENT_MODIFICATION "${runtime}")
+   endif()
+  endif()
+  get_property(children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+  foreach(child IN LISTS children)
+   fg_test_runtime("${child}")
+  endforeach()
+ endfunction()
+ if(WIN32)
+  fg_test_runtime("${CMAKE_CURRENT_SOURCE_DIR}")
+ endif()
 endif()

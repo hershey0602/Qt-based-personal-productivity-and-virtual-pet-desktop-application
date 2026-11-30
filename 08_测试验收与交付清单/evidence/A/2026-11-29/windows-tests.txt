@@ -1,0 +1,32 @@
+********* Start testing of ShellTest *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : ShellTest::initTestCase()
+PASS   : ShellTest::navigation()
+PASS   : ShellTest::resources()
+PASS   : ShellTest::demoDefaults()
+PASS   : ShellTest::presetDoesNotStart()
+PASS   : ShellTest::failedCommitKeepsDialog()
+PASS   : ShellTest::liveRequiresDataDirectory()
+PASS   : ShellTest::dashboardUsesSnapshotsAndCapsRows()
+PASS   : ShellTest::dashboardReadFailureCanRetry()
+PASS   : ShellTest::refreshIsQueuedAndKeepsFilters()
+PASS   : ShellTest::completionAppliesBeforeNotificationAndDoesNotDuplicate()
+PASS   : ShellTest::unsavedCompletionNeverCallsRewards()
+PASS   : ShellTest::savedCompletionSettlesAfterSave()
+PASS   : ShellTest::recoveryContinuesPastOneFailure()
+PASS   : ShellTest::synchronousRetryShowsOneError()
+PASS   : ShellTest::completionElsewhereProducesOneToast()
+PASS   : ShellTest::settingsSignalIsForwardedOnce()
+PASS   : ShellTest::closeCancelAndPersistenceFailure()
+PASS   : ShellTest::completingDuringExitDoesNotAbandon()
+PASS   : ShellTest::saveFailureBlocksExitButPendingCanClose()
+PASS   : ShellTest::liveFailureCleansObjects()
+QINFO  : ShellTest::liveRoundTripRefreshAndRestart() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+PASS   : ShellTest::liveRoundTripRefreshAndRestart()
+PASS   : ShellTest::liveDatabaseFailureReleasesResources()
+QWARN  : ShellTest::threeSizesKeepSinglePages() setGeometry: Unable to set geometry 3200x1800+14+58 (frame: 3226x1871+1+0) on QWidgetWindow/"fg::MainWindowClassWindow" on "\\.\DISPLAY1". Resulting geometry: 2884x1759+14+58 (frame: 2910x1830+1+0) margins: 13, 58, 13, 13 minimum size: 1280x720 MINMAXINFO(maxSize=POINT(x=0, y=0), maxpos=POINT(x=0, y=0), maxtrack=POINT(x=0, y=0), mintrack=POINT(x=2586, y=1511)))
+PASS   : ShellTest::threeSizesKeepSinglePages()
+PASS   : ShellTest::resultDialogsShowReceipts()
+PASS   : ShellTest::cleanupTestCase()
+Totals: 26 passed, 0 failed, 0 skipped, 0 blacklisted, 8804ms
+********* Finished testing of ShellTest *********
