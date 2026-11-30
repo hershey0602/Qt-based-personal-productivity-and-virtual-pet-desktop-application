@@ -1,0 +1,33 @@
+********* Start testing of AcceptanceReview *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : AcceptanceReview::initTestCase()
+PASS   : AcceptanceReview::c_rewardFeedAndReopen()
+PASS   : AcceptanceReview::c_actualRewardRollbackThenRetry()
+PASS   : AcceptanceReview::c_actualFeedRollbackThenRetry()
+PASS   : AcceptanceReview::c_repeatFeedReturnsOriginalEventReceipt()
+QINFO  : AcceptanceReview::c_thresholdsAndMaxLevelMustStillFeed() MAX_LEVEL_FEED ok= false coins= 135 exp= 150 "�����Ѿ�������������ι��"
+FAIL!  : AcceptanceReview::c_thresholdsAndMaxLevelMustStillFeed() 'result.ok' returned FALSE. (C05/C-T07 requires feeding at Lv3 with -15 coins and +10 EXP)
+S:/repo/08_测试验收与交付清单/evidence/A/2026-11-29/acceptance.cpp(90) : failure location
+QINFO  : AcceptanceReview::a_liveAssemblyAndSharedRefresh() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+QWARN  : AcceptanceReview::a_liveAssemblyAndSharedRefresh() QFontDatabase: Cannot find font directory C:/Qt/6.11.2/mingw_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : AcceptanceReview::a_liveAssemblyAndSharedRefresh()
+PASS   : AcceptanceReview::c_realCrossPageBalanceAndFeed()
+PASS   : AcceptanceReview::d_failedSettingsWriteKeepsSnapshot()
+PASS   : AcceptanceReview::bd_settingChangesApplyToNextRound()
+FAIL!  : AcceptanceReview::b_restHasControllableSession() 'snapshot.sessionId.has_value()' returned FALSE. (Rest pause/resume/abandon and application close require an in-memory session ID)
+S:/repo/08_测试验收与交付清单/evidence/A/2026-11-29/acceptance.cpp(146) : failure location
+FAIL!  : AcceptanceReview::d_currentRemovalMustStop() Compared values are not the same
+   Actual   (music.snapshot().state): 1
+   Expected (PlaybackState::Stopped): 0
+S:/repo/08_测试验收与交付清单/evidence/A/2026-11-29/acceptance.cpp(157) : failure location
+QINFO  : AcceptanceReview::b_freeFocusCanStart() FREE_FOCUS false "NOT NULL constraint failed: sessions.task_title_snapshot Unable to fetch row"
+FAIL!  : AcceptanceReview::b_freeFocusCanStart() 'result.ok' returned FALSE. (Unassociated focus must start without a NOT NULL task_title_snapshot error)
+S:/repo/08_测试验收与交付清单/evidence/A/2026-11-29/acceptance.cpp(164) : failure location
+FAIL!  : AcceptanceReview::b_customDefaultChoiceIsApplied() 'snapshot.config.mode==FocusMode::Custom&&snapshot.config.minutes==15' returned FALSE. (Clicking Custom must apply the visible initial 15-minute selection)
+S:/repo/08_测试验收与交付清单/evidence/A/2026-11-29/acceptance.cpp(174) : failure location
+FAIL!  : AcceptanceReview::b_pendingRewardOffersRetry() 'page.component("focus.retry")->isEnabled()' returned FALSE. (RewardPending needs a usable retry action)
+S:/repo/08_测试验收与交付清单/evidence/A/2026-11-29/acceptance.cpp(181) : failure location
+PASS   : AcceptanceReview::cleanupTestCase()
+Totals: 10 passed, 6 failed, 0 skipped, 0 blacklisted, 2455ms
+********* Finished testing of AcceptanceReview *********

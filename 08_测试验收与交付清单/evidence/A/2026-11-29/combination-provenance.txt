@@ -1,0 +1,46 @@
+main=0fd268e10db7d7748b9bfbdcf29c02fdbbc15d74
+member=ce0d975bff87062b31d448896a962798d44a85e3 merge-base=0e216d71a771dfc4660ded027516902f1db5975e
+Qt_UI_Starter/src/pages/FocusPage.cpp
+Qt_UI_Starter/src/pages/StatisticsPage.cpp
+Qt_UI_Starter/src/pages/TaskPage.cpp
+Qt_UI_Starter/src/pages/TaskPage.h
+Qt_UI_Starter/src/services/FocusEngine.cpp
+Qt_UI_Starter/src/services/FocusEngine.h
+Qt_UI_Starter/src/services/Repository.cpp
+Qt_UI_Starter/src/services/Repository.h
+Qt_UI_Starter/src/services/StatisticsService.cpp
+Qt_UI_Starter/src/services/StatisticsService.h
+Qt_UI_Starter/src/services/TaskManager.cpp
+Qt_UI_Starter/src/services/TaskManager.h
+Qt_UI_Starter/src/storage/Migrations.cpp
+Qt_UI_Starter/src/storage/Migrations.h
+Qt_UI_Starter/tests/b/CMakeLists.txt
+Qt_UI_Starter/tests/b/test_repository.cpp
+member=c626280bd18cba6e4d9c64f18a88c549a2b7fa01 merge-base=0e216d71a771dfc4660ded027516902f1db5975e
+Qt_UI_Starter/src/pages/PetPage.cpp
+Qt_UI_Starter/src/pages/PetPage.h
+Qt_UI_Starter/src/services/PetManager.cpp
+Qt_UI_Starter/src/services/PetManager.h
+Qt_UI_Starter/src/services/RewardService.cpp
+Qt_UI_Starter/src/services/RewardService.h
+Qt_UI_Starter/tests/c/CMakeLists.txt
+Qt_UI_Starter/tests/c/README.md
+Qt_UI_Starter/tests/c/support/FakeRepository.cpp
+Qt_UI_Starter/tests/c/support/FakeRepository.h
+Qt_UI_Starter/tests/c/tools/petshot.cpp
+Qt_UI_Starter/tests/c/tst_pet.cpp
+Qt_UI_Starter/tests/c/tst_petpage.cpp
+Qt_UI_Starter/tests/c/tst_reward.cpp
+member=86211ebc37f1b03762cbbbeca5dab61224cb8cee merge-base=0e216d71a771dfc4660ded027516902f1db5975e
+Qt_UI_Starter/deployment/deploy.ps1
+Qt_UI_Starter/src/pages/MusicPage.cpp
+Qt_UI_Starter/src/services/CompletionSound.cpp
+Qt_UI_Starter/src/services/CompletionSound.h
+Qt_UI_Starter/src/services/MusicController.cpp
+Qt_UI_Starter/src/services/MusicController.h
+Qt_UI_Starter/src/services/SettingsService.cpp
+Qt_UI_Starter/src/services/SettingsService.h
+Qt_UI_Starter/tests/d/BUILD_REGISTRATION_CHANGE.md
+Qt_UI_Starter/tests/d/test_d_services.cpp
+Qt_UI_Starter/tests/d/verify/CMakeLists.txt
+Qt_UI_Starter/tests/d/verify/verify_services.cpp

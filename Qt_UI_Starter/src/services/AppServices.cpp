@@ -50,10 +50,17 @@ ModelMode AppServices::modelMode()const{return mode_;}
 void AppServices::onTasksChanged(){emit dataChanged();}
 void AppServices::onPreferencesChanged(fg::Preferences p){emit preferencesChanged(p);}
 void AppServices::onFocusChanged(fg::FocusSnapshot s){emit focusChanged(s);}
-void AppServices::onSettlementCompleted(fg::SettlementReceipt r){emit dataChanged();if(r.newlyCredited){auto s=focus_.lastCompletion(); if(s && s->sessionId==r.sessionId)emit focusCompleted(*s);else {emit notice(QStringLiteral("已补发专注奖励 %1 金币").arg(r.coins),NoticeLevel::Success);}}}
+void AppServices::onSettlementCompleted(fg::SettlementReceipt r){
+ emit dataChanged();
+ if(!r.newlyCredited || completedNotices_.contains(r.sessionId))return;
+ completedNotices_.insert(r.sessionId);
+ const auto result=focus_.lastCompletion();
+ if(result && result->sessionId==r.sessionId){auto settled=*result;settled.coins=r.coins;settled.rewardState=RewardState::Settled;emit focusCompleted(settled);}
+ else emit notice(QStringLiteral("已补发专注奖励 %1 金币").arg(r.coins),NoticeLevel::Success);
+}
 void AppServices::onSettlementFailed(fg::SessionId,fg::AppError e){emit notice(e.message,NoticeLevel::Error);}
 void AppServices::onPetChanged(fg::PetSnapshot){emit dataChanged();}
-void AppServices::onPetLeveled(fg::FeedReceipt r){emit petLeveled(r);}
+void AppServices::onPetLeveled(fg::FeedReceipt r){if(r.newlyApplied && r.levelAfter>r.levelBefore && !levelNotices_.contains(r.operationId)){levelNotices_.insert(r.operationId);emit petLeveled(r);}}
 void AppServices::onMusicChanged(fg::MusicSnapshot s){emit musicChanged(s);}
 void AppServices::onRestFinished(){emit notice(QStringLiteral("休息结束，准备好再出发"),NoticeLevel::Info);}
 void AppServices::onServiceError(fg::AppError e){qWarning().noquote()<<e.diagnostic;emit notice(e.message,NoticeLevel::Error);}
