@@ -1,0 +1,42 @@
+********* Start testing of LiveAcceptance *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : LiveAcceptance::initTestCase() entering
+PASS   : LiveAcceptance::initTestCase()
+INFO   : LiveAcceptance::real25MinutesAndLiveRestart() entering
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_START 2026-11-30T02:08:41.616Z SessionId= 59ed01e8-66aa-48bd-ab81-93126e95262d
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PAUSE remaining= 1500
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_RESUME remaining= 1500
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 32415 remaining= 1498
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 60296 remaining= 1470
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 120168 remaining= 1410
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 180460 remaining= 1350
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 240288 remaining= 1290
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 300447 remaining= 1230
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 360144 remaining= 1170
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 420352 remaining= 1110
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 480096 remaining= 1050
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 540387 remaining= 990
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 600074 remaining= 930
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 660190 remaining= 870
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 720466 remaining= 810
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 780440 remaining= 750
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 840297 remaining= 690
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 900136 remaining= 630
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 960010 remaining= 571
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1020302 remaining= 510
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1080477 remaining= 450
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1140205 remaining= 390
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1200154 remaining= 330
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1260024 remaining= 270
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1320408 remaining= 210
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1380361 remaining= 150
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1440297 remaining= 90
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 1500104 remaining= 30
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_END 2026-11-30T02:34:12.314Z wallMs= 1530693 SessionId= 59ed01e8-66aa-48bd-ab81-93126e95262d
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_VERIFIED effectiveSeconds=1500 uniqueIncome=20 restartBalance=20
+PASS   : LiveAcceptance::real25MinutesAndLiveRestart()
+INFO   : LiveAcceptance::cleanupTestCase() entering
+PASS   : LiveAcceptance::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1536336ms
+********* Finished testing of LiveAcceptance *********

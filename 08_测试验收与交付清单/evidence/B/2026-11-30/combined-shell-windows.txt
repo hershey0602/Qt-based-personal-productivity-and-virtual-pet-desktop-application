@@ -1,0 +1,57 @@
+********* Start testing of ShellTest *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : ShellTest::initTestCase() entering
+PASS   : ShellTest::initTestCase()
+INFO   : ShellTest::navigation() entering
+PASS   : ShellTest::navigation()
+INFO   : ShellTest::resources() entering
+PASS   : ShellTest::resources()
+INFO   : ShellTest::demoDefaults() entering
+PASS   : ShellTest::demoDefaults()
+INFO   : ShellTest::presetDoesNotStart() entering
+PASS   : ShellTest::presetDoesNotStart()
+INFO   : ShellTest::failedCommitKeepsDialog() entering
+PASS   : ShellTest::failedCommitKeepsDialog()
+INFO   : ShellTest::liveRequiresDataDirectory() entering
+PASS   : ShellTest::liveRequiresDataDirectory()
+INFO   : ShellTest::dashboardUsesSnapshotsAndCapsRows() entering
+PASS   : ShellTest::dashboardUsesSnapshotsAndCapsRows()
+INFO   : ShellTest::dashboardReadFailureCanRetry() entering
+PASS   : ShellTest::dashboardReadFailureCanRetry()
+INFO   : ShellTest::refreshIsQueuedAndKeepsFilters() entering
+PASS   : ShellTest::refreshIsQueuedAndKeepsFilters()
+INFO   : ShellTest::completionAppliesBeforeNotificationAndDoesNotDuplicate() entering
+PASS   : ShellTest::completionAppliesBeforeNotificationAndDoesNotDuplicate()
+INFO   : ShellTest::unsavedCompletionNeverCallsRewards() entering
+PASS   : ShellTest::unsavedCompletionNeverCallsRewards()
+INFO   : ShellTest::savedCompletionSettlesAfterSave() entering
+PASS   : ShellTest::savedCompletionSettlesAfterSave()
+INFO   : ShellTest::recoveryContinuesPastOneFailure() entering
+PASS   : ShellTest::recoveryContinuesPastOneFailure()
+INFO   : ShellTest::synchronousRetryShowsOneError() entering
+PASS   : ShellTest::synchronousRetryShowsOneError()
+INFO   : ShellTest::completionElsewhereProducesOneToast() entering
+PASS   : ShellTest::completionElsewhereProducesOneToast()
+INFO   : ShellTest::settingsSignalIsForwardedOnce() entering
+PASS   : ShellTest::settingsSignalIsForwardedOnce()
+INFO   : ShellTest::closeCancelAndPersistenceFailure() entering
+PASS   : ShellTest::closeCancelAndPersistenceFailure()
+INFO   : ShellTest::completingDuringExitDoesNotAbandon() entering
+PASS   : ShellTest::completingDuringExitDoesNotAbandon()
+INFO   : ShellTest::saveFailureBlocksExitButPendingCanClose() entering
+PASS   : ShellTest::saveFailureBlocksExitButPendingCanClose()
+INFO   : ShellTest::liveFailureCleansObjects() entering
+PASS   : ShellTest::liveFailureCleansObjects()
+INFO   : ShellTest::liveRoundTripRefreshAndRestart() entering
+QINFO  : ShellTest::liveRoundTripRefreshAndRestart() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+PASS   : ShellTest::liveRoundTripRefreshAndRestart()
+INFO   : ShellTest::liveDatabaseFailureReleasesResources() entering
+PASS   : ShellTest::liveDatabaseFailureReleasesResources()
+INFO   : ShellTest::threeSizesKeepSinglePages() entering
+PASS   : ShellTest::threeSizesKeepSinglePages()
+INFO   : ShellTest::resultDialogsShowReceipts() entering
+PASS   : ShellTest::resultDialogsShowReceipts()
+INFO   : ShellTest::cleanupTestCase() entering
+PASS   : ShellTest::cleanupTestCase()
+Totals: 26 passed, 0 failed, 0 skipped, 0 blacklisted, 7376ms
+********* Finished testing of ShellTest *********

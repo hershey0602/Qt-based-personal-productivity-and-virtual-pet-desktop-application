@@ -1,0 +1,7 @@
+Final fetch date=2026-11-30 Asia/Shanghai
+main=649445632976595927f12f65d184607eff76cd81
+C=c626280bd18cba6e4d9c64f18a88c549a2b7fa01
+D build input=86211ebc37f1b03762cbbbeca5dab61224cb8cee
+D latest remote=700c3e82e30b7b03a5c7c8df4f6e84d4a84c8381
+D latest commit merges main only. git diff --exit-code old new -- FILE_OWNERSHIP.D returned 0.
+All D-owned paths are byte-identical; final combination already uses current main and equivalent latest D source.

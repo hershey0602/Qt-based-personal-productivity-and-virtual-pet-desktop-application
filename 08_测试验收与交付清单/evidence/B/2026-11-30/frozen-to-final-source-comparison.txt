@@ -1,0 +1,5 @@
+src/services/FocusEngine.cpp canonical_LF_equal=True
+src/services/Repository.cpp canonical_LF_equal=True
+src/services/TaskManager.cpp canonical_LF_equal=True
+src/services/StatisticsService.cpp canonical_LF_equal=True
+src/pages/FocusPage.cpp canonical_LF_equal=False
