@@ -1,0 +1,99 @@
+Internal ctest changing into directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+UpdateCTestConfiguration  from :C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/DartConfiguration.tcl
+Parse Config file:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/DartConfiguration.tcl
+UpdateCTestConfiguration  from :C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/DartConfiguration.tcl
+Parse Config file:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/DartConfiguration.tcl
+Test project C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: shell
+
+1: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\fg_tests.exe "-platform" "offscreen"
+1: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+1: Environment variable modifications: 
+1:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+1:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+1:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+1: Test timeout computed to be: 1500
+1/7 Test #1: shell ............................   Passed    6.39 sec
+test 2
+    Start 2: d_services
+
+2: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\fg_tests_d.exe "-platform" "offscreen"
+2: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+2: Environment variable modifications: 
+2:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+2:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+2:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+2: Test timeout computed to be: 1500
+2/7 Test #2: d_services .......................   Passed    1.36 sec
+test 3
+    Start 3: b_repository
+
+3: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\tests\b\fg_tests_b.exe "-platform" "offscreen"
+3: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/tests/b
+3: Environment variable modifications: 
+3:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+3:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+3:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+3: Test timeout computed to be: 1500
+3/7 Test #3: b_repository .....................   Passed    0.43 sec
+test 4
+    Start 4: b_focus_regression
+
+4: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\tests\b\fg_tests_b_regression.exe "-platform" "offscreen"
+4: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/tests/b
+4: Environment variable modifications: 
+4:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+4:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+4:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+4: Test timeout computed to be: 1500
+4/7 Test #4: b_focus_regression ...............   Passed    6.39 sec
+test 5
+    Start 5: c_reward
+
+5: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\tests\c\tst_c_reward.exe
+5: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/tests/c
+5: Environment variables: 
+5:  QT_QPA_PLATFORM=offscreen
+5: Environment variable modifications: 
+5:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+5:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+5:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+5: Test timeout computed to be: 120
+5/7 Test #5: c_reward .........................   Passed    0.40 sec
+test 6
+    Start 6: c_pet
+
+6: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\tests\c\tst_c_pet.exe
+6: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/tests/c
+6: Environment variables: 
+6:  QT_QPA_PLATFORM=offscreen
+6: Environment variable modifications: 
+6:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+6:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+6:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+6: Test timeout computed to be: 120
+6/7 Test #6: c_pet ............................   Passed    0.39 sec
+test 7
+    Start 7: c_petpage
+
+7: Test command: C:\Users\hi\Desktop\FocusGarden-build-combination-b-final\tests\c\tst_c_petpage.exe "-platform" "offscreen"
+7: Working Directory: C:/Users/hi/Desktop/FocusGarden-build-combination-b-final/tests/c
+7: Environment variables: 
+7:  QT_QPA_PLATFORM=offscreen
+7: Environment variable modifications: 
+7:  PATH=path_list_prepend:C:/Users/hi/Desktop/FocusGarden-build-combination-b-final
+7:  PATH=path_list_prepend:D:/qt/6.11.2/mingw_64/bin
+7:  QT_PLUGIN_PATH=set:D:/qt/6.11.2/mingw_64/bin/../plugins
+7: Test timeout computed to be: 120
+7/7 Test #7: c_petpage ........................   Passed    1.74 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =  17.13 sec

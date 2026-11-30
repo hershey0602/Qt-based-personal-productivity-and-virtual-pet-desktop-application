@@ -1,0 +1,17 @@
+Internal ctest changing into directory: C:/Users/hi/Desktop/FocusGarden-build-b-fix
+Test project C:/Users/hi/Desktop/FocusGarden-build-b-fix
+    Start 1: shell
+1/3 Test #1: shell ............................   Passed    4.71 sec
+    Start 2: b_repository
+2/3 Test #2: b_repository .....................   Passed    0.79 sec
+    Start 3: b_focus_regression
+3/3 Test #3: b_focus_regression ...............***Failed    2.36 sec
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   7.95 sec
+
+The following tests FAILED:
+	  3 - b_focus_regression (Failed)
+Errors while running CTest

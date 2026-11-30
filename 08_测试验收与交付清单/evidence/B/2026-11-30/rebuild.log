@@ -1,0 +1,81 @@
+[1/24] Automatic MOC and UIC for target fg_ui
+[2/24] Building CXX object CMakeFiles/fg_ui.dir/src/AppComposition.cpp.obj
+[3/24] Building CXX object CMakeFiles/fg_ui.dir/src/services/Repository.cpp.obj
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/src/services/Repository.cpp: In member function 'virtual fg::Result<QList<fg::Task> > fg::Repository::todayTasks(const QDate&, int) const':
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/src/services/Repository.cpp:683:64: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  683 |     const QDateTime startLocal(date, QTime(0, 0), Qt::LocalTime);
+      |                                                                ^
+In file included from D:/qt/6.11.2/mingw_64/include/QtCore/qcborvalue.h:11,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/qcborarray.h:8,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/QtCore:55,
+                 from C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/src/contracts/DomainTypes.h:2,
+                 from C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/src/contracts/ServicePorts.h:2,
+                 from C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/src/services/Repository.h:2,
+                 from C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/src/services/Repository.cpp:1:
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+[4/24] Building CXX object CMakeFiles/fg_ui.dir/src/MainWindow.cpp.obj
+[5/24] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/mocs_compilation.cpp.obj
+[6/24] Building CXX object CMakeFiles/fg_ui.dir/src/services/FocusEngine.cpp.obj
+[7/24] Building CXX object CMakeFiles/fg_ui.dir/src/pages/TaskPage.cpp.obj
+[8/24] Building CXX object CMakeFiles/fg_ui.dir/src/pages/FocusPage.cpp.obj
+[9/24] Building CXX object CMakeFiles/fg_ui.dir/src/pages/StatisticsPage.cpp.obj
+[10/24] Linking CXX shared library libfg_ui.dll
+[11/24] Linking CXX executable FocusGarden.exe
+[12/24] Automatic MOC and UIC for target fg_tests_b
+[13/23] Automatic MOC and UIC for target fg_b_live_acceptance
+[14/22] Automatic MOC and UIC for target fg_tests_b_regression
+[15/21] Linking CXX executable fg_tests.exe
+[16/21] Building CXX object tests/b/CMakeFiles/fg_tests_b.dir/test_repository.cpp.obj
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::taskCrudFiltersAndSoftDelete()':
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:53:73: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+   53 |     first.dueAtUtc = QDateTime(QDate(2026, 11, 22), QTime(9, 0), Qt::UTC);
+      |                                                                         ^
+In file included from D:/qt/6.11.2/mingw_64/include/QtCore/qcborvalue.h:11,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/qcborarray.h:8,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/QtCore:55,
+                 from D:/qt/6.11.2/mingw_64/include/QtTest/QtTestDepends:3,
+                 from D:/qt/6.11.2/mingw_64/include/QtTest/QtTest:3,
+                 from C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:1:
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:63:75: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+   63 |     second.dueAtUtc = QDateTime(QDate(2026, 11, 22), QTime(10, 0), Qt::UTC);
+      |                                                                           ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::sessionLifecycleRewardAndStatistics()':
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:112:70: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  112 |     const QDateTime started(QDate(2026, 11, 22), QTime(8, 0), Qt::UTC);
+      |                                                                      ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::recoveryAbandonsOnlyInterruptedSessions()':
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:173:72: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  173 |     const QDateTime started(QDate(2026, 11, 21), QTime(23, 30), Qt::UTC);
+      |                                                                        ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:180:72: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  180 |     const QDateTime recovered(QDate(2026, 11, 22), QTime(8, 0), Qt::UTC);
+      |                                                                        ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::feedingIsIdempotentAndAtomic()':
+C:/Users/hi/Desktop/FocusGardenRepo-B/Qt_UI_Starter/tests/b/test_repository.cpp:201:70: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  201 |     const QDateTime started(QDate(2026, 11, 22), QTime(8, 0), Qt::UTC);
+      |                                                                      ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+[17/21] Linking CXX executable tests\b\fg_tests_b.exe
+[18/21] Building CXX object tests/b/CMakeFiles/fg_b_live_acceptance.dir/live_acceptance.cpp.obj
+[19/21] Linking CXX executable tests\b\fg_b_live_acceptance.exe
+[20/21] Building CXX object tests/b/CMakeFiles/fg_tests_b_regression.dir/test_focus_regression.cpp.obj
+[21/21] Linking CXX executable tests\b\fg_tests_b_regression.exe

@@ -1,6 +1,6 @@
 #pragma once
 #include "ConfirmDialog.h"
-namespace fg { class TaskEditDialog : public QDialog {
+namespace fg { class FG_UI_EXPORT TaskEditDialog : public QDialog {
  Q_OBJECT
 public: TaskEditDialog(fg::AppServices& services,std::optional<fg::TaskId> taskId,QWidget* parent=nullptr);
 public slots: void reject()override;
