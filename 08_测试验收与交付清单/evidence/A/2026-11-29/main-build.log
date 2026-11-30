@@ -1,0 +1,41 @@
+[1/41] Automatic MOC and UIC for target fg_ui
+[2/41] Automatic RCC for layouts.generated.qrc
+[3/41] Automatic RCC for ../FocusGarden/resources.qrc
+[4/41] Building CXX object CMakeFiles/fg_ui.dir/src/AppComposition.cpp.obj
+[5/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/AppServices.cpp.obj
+[6/41] Building CXX object CMakeFiles/fg_ui.dir/src/MainWindow.cpp.obj
+[7/41] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/mocs_compilation.cpp.obj
+[8/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/Repository.cpp.obj
+[9/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/CompletionCoordinator.cpp.obj
+[10/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/TaskManager.cpp.obj
+[11/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/StatisticsService.cpp.obj
+[12/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/FocusEngine.cpp.obj
+[13/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/RewardService.cpp.obj
+[14/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/PetManager.cpp.obj
+[15/41] Building CXX object CMakeFiles/fg_ui.dir/src/storage/Migrations.cpp.obj
+[16/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/SettingsService.cpp.obj
+[17/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/MusicController.cpp.obj
+[18/41] Building CXX object CMakeFiles/fg_ui.dir/src/services/CompletionSound.cpp.obj
+[19/41] Building CXX object CMakeFiles/fg_ui.dir/src/mocks/MockPorts.cpp.obj
+[20/41] Building CXX object CMakeFiles/fg_ui.dir/src/ui/Components.cpp.obj
+[21/41] Building CXX object CMakeFiles/fg_ui.dir/src/ui/ResultDialog.cpp.obj
+[22/41] Building CXX object CMakeFiles/fg_ui.dir/src/ui/ConfirmDialog.cpp.obj
+[23/41] Building CXX object CMakeFiles/fg_ui.dir/src/ui/TaskEditDialog.cpp.obj
+[24/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/DashboardPage.cpp.obj
+[25/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/TaskPage.cpp.obj
+[26/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/FocusPage.cpp.obj
+[27/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/PetPage.cpp.obj
+[28/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/StatisticsPage.cpp.obj
+[29/41] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/EJRQKI7XPS/qrc_layouts.generated.cpp.obj
+[30/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/MusicPage.cpp.obj
+[31/41] Building CXX object CMakeFiles/fg_ui.dir/src/pages/SettingsPage.cpp.obj
+[32/41] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/WO7RL3BB66/qrc_resources.cpp.obj
+[33/41] Linking CXX shared library libfg_ui.dll
+[34/41] Automatic MOC and UIC for target FocusGarden
+[35/41] Building CXX object CMakeFiles/FocusGarden.dir/FocusGarden_autogen/mocs_compilation.cpp.obj
+[36/41] Automatic MOC and UIC for target fg_tests
+[37/41] Building CXX object CMakeFiles/fg_tests.dir/fg_tests_autogen/mocs_compilation.cpp.obj
+[38/41] Building CXX object CMakeFiles/FocusGarden.dir/src/main.cpp.obj
+[39/41] Linking CXX executable FocusGarden.exe
+[40/41] Building CXX object CMakeFiles/fg_tests.dir/tests/test_shell.cpp.obj
+[41/41] Linking CXX executable fg_tests.exe

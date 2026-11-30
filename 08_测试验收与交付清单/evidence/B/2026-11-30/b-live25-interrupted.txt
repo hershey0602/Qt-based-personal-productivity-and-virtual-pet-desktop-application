@@ -1,0 +1,14 @@
+********* Start testing of LiveAcceptance *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : LiveAcceptance::initTestCase() entering
+PASS   : LiveAcceptance::initTestCase()
+INFO   : LiveAcceptance::real25MinutesAndLiveRestart() entering
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_START 2026-11-30T02:04:09.330Z SessionId= 89f1b45c-7bc7-4ab9-9514-197b80b3638b
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PAUSE remaining= 1500
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_RESUME remaining= 1500
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 32368 remaining= 1498
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 60009 remaining= 1471
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 120500 remaining= 1410
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 180004 remaining= 1351
+QINFO  : LiveAcceptance::real25MinutesAndLiveRestart() REAL25_PROGRESS wallMs= 240229 remaining= 1290

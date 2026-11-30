@@ -1,7 +1,7 @@
 #pragma once
 #include "DomainTypes.h"
 namespace fg {
-class IRepository : public QObject {
+class FG_UI_EXPORT IRepository : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -28,7 +28,7 @@ public:
  virtual Result<SettlementReceipt> creditRewardAtomically(const RewardCreditRequest& request) = 0;
  virtual Result<FeedReceipt> feedPetAtomically(const FeedCommand& command) = 0;
 };
-class ITaskService : public QObject {
+class FG_UI_EXPORT ITaskService : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -42,7 +42,7 @@ signals:
 void tasksChanged();
 void errorOccurred(fg::AppError error);
 };
-class IStatisticsService : public QObject {
+class FG_UI_EXPORT IStatisticsService : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -50,7 +50,7 @@ public:
  virtual Result<StatisticsSnapshot> statistics() const = 0;
  virtual Result<QVector<Task>> todayTasks() const = 0;
 };
-class ISettingsService : public QObject {
+class FG_UI_EXPORT ISettingsService : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -65,7 +65,7 @@ void preferencesChanged(fg::Preferences preferences);
 void musicPreferencesChanged(fg::MusicPreferences preferences);
 void errorOccurred(fg::AppError error);
 };
-class IFocusEngine : public QObject {
+class FG_UI_EXPORT IFocusEngine : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -89,7 +89,7 @@ void completionPersisted(fg::SessionId sessionId);
 void restFinished();
 void errorOccurred(fg::AppError error);
 };
-class IRewardService : public QObject {
+class FG_UI_EXPORT IRewardService : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -99,7 +99,7 @@ signals:
 void rewardCommitted(fg::SettlementReceipt receipt);
 void errorOccurred(fg::AppError error);
 };
-class IPetService : public QObject {
+class FG_UI_EXPORT IPetService : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -111,7 +111,7 @@ void petChanged(fg::PetSnapshot pet);
 void petLeveled(fg::FeedReceipt receipt);
 void errorOccurred(fg::AppError error);
 };
-class IMusicController : public QObject {
+class FG_UI_EXPORT IMusicController : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;
@@ -131,7 +131,7 @@ signals:
 void musicChanged(fg::MusicSnapshot snapshot);
 void errorOccurred(fg::AppError error);
 };
-class ICompletionSound : public QObject {
+class FG_UI_EXPORT ICompletionSound : public QObject {
  Q_OBJECT
 public:
  using QObject::QObject;

@@ -1,0 +1,10 @@
+LIVE_INIT_OK
+RESTART_PREFS focus=50 rest=10 sound=0
+RESTART_MUSIC tracks=2 current=none state=0 volume=100 position=0
+SHOT settings_after_restart_1280x720 1280x720
+SHOT settings_after_restart_1366x768 1366x768
+SHOT settings_after_restart_1600x900 1600x900
+SHOT music_after_restart 1600x900
+SHOT music_after_restart_1280x720 1280x720
+SHOT music_after_restart_1366x768 1366x768
+SHOT music_after_restart_1600x900 1600x900

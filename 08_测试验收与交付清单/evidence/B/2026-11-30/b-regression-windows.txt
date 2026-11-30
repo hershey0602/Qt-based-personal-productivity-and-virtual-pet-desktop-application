@@ -1,0 +1,72 @@
+********* Start testing of fg::FocusRegressionTests *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+INFO   : fg::FocusRegressionTests::initTestCase() entering
+PASS   : fg::FocusRegressionTests::initTestCase()
+INFO   : fg::FocusRegressionTests::freeFocus() entering
+PASS   : fg::FocusRegressionTests::freeFocus(Focus25)
+PASS   : fg::FocusRegressionTests::freeFocus(Focus50)
+PASS   : fg::FocusRegressionTests::freeFocus(Custom15)
+PASS   : fg::FocusRegressionTests::freeFocus(Custom90)
+INFO   : fg::FocusRegressionTests::repositoryNormalizesNullTitleAndPreservesAssociatedSnapshot() entering
+PASS   : fg::FocusRegressionTests::repositoryNormalizesNullTitleAndPreservesAssociatedSnapshot()
+INFO   : fg::FocusRegressionTests::rest() entering
+PASS   : fg::FocusRegressionTests::rest(Rest5)
+PASS   : fg::FocusRegressionTests::rest(Rest10)
+INFO   : fg::FocusRegressionTests::customSelectionAndLockedRendering() entering
+PASS   : fg::FocusRegressionTests::customSelectionAndLockedRendering()
+INFO   : fg::FocusRegressionTests::saveAndSettlementRetryKeepIdentityAndSingleNotice() entering
+QWARN  : fg::FocusRegressionTests::saveAndSettlementRetryKeepIdentityAndSingleNotice() test injection
+PASS   : fg::FocusRegressionTests::saveAndSettlementRetryKeepIdentityAndSingleNotice()
+INFO   : fg::FocusRegressionTests::synchronousTaskFailuresDoNotEmitErrorsOrRefresh() entering
+PASS   : fg::FocusRegressionTests::synchronousTaskFailuresDoNotEmitErrorsOrRefresh()
+INFO   : fg::FocusRegressionTests::abandonDialogFailureRetryAndCancel() entering
+PASS   : fg::FocusRegressionTests::abandonDialogFailureRetryAndCancel()
+INFO   : fg::FocusRegressionTests::confirmationCannotOverwriteNaturalCompletion() entering
+PASS   : fg::FocusRegressionTests::confirmationCannotOverwriteNaturalCompletion(Completed)
+PASS   : fg::FocusRegressionTests::confirmationCannotOverwriteNaturalCompletion(Pending)
+QWARN  : fg::FocusRegressionTests::confirmationCannotOverwriteNaturalCompletion(SaveFailed) test injection
+PASS   : fg::FocusRegressionTests::confirmationCannotOverwriteNaturalCompletion(SaveFailed)
+INFO   : fg::FocusRegressionTests::wholeRowSelectionAndIndependentActions() entering
+PASS   : fg::FocusRegressionTests::wholeRowSelectionAndIndependentActions()
+INFO   : fg::FocusRegressionTests::unicodeValidationRestartAndFilters() entering
+PASS   : fg::FocusRegressionTests::unicodeValidationRestartAndFilters()
+INFO   : fg::FocusRegressionTests::dirtyCancelEscapeAndCloseKeepInput() entering
+QWARN  : fg::FocusRegressionTests::dirtyCancelEscapeAndCloseKeepInput(Cancel) QFont::setPointSize: Point size <= 0 (-1), must be greater than 0
+PASS   : fg::FocusRegressionTests::dirtyCancelEscapeAndCloseKeepInput(Cancel)
+PASS   : fg::FocusRegressionTests::dirtyCancelEscapeAndCloseKeepInput(Escape)
+PASS   : fg::FocusRegressionTests::dirtyCancelEscapeAndCloseKeepInput(Close)
+INFO   : fg::FocusRegressionTests::defaultsChangeOnlyNextRoundAndPauseKeepsMilliseconds() entering
+PASS   : fg::FocusRegressionTests::defaultsChangeOnlyNextRoundAndPauseKeepsMilliseconds()
+INFO   : fg::FocusRegressionTests::restWindowCloseCancelThenConfirm() entering
+PASS   : fg::FocusRegressionTests::restWindowCloseCancelThenConfirm()
+INFO   : fg::FocusRegressionTests::rewardAndFeedRollbackRetryAndReplay() entering
+PASS   : fg::FocusRegressionTests::rewardAndFeedRollbackRetryAndReplay()
+INFO   : fg::FocusRegressionTests::controlledFailureScreenshots() entering
+PASS   : fg::FocusRegressionTests::controlledFailureScreenshots()
+INFO   : fg::FocusRegressionTests::editorValidationAndWriteFailureKeepDialogAndOriginal() entering
+PASS   : fg::FocusRegressionTests::editorValidationAndWriteFailureKeepDialogAndOriginal()
+INFO   : fg::FocusRegressionTests::sortingAndPageNavigationPreserveFilterAndSelection() entering
+PASS   : fg::FocusRegressionTests::sortingAndPageNavigationPreserveFilterAndSelection()
+INFO   : fg::FocusRegressionTests::taskConflictDoesNotReplaceActiveSession() entering
+PASS   : fg::FocusRegressionTests::taskConflictDoesNotReplaceActiveSession()
+INFO   : fg::FocusRegressionTests::externallySelectedTaskAndDeletedActiveTaskStayVisible() entering
+PASS   : fg::FocusRegressionTests::externallySelectedTaskAndDeletedActiveTaskStayVisible()
+INFO   : fg::FocusRegressionTests::normalCloseWriteFailureRetainsWindowAndActivity() entering
+PASS   : fg::FocusRegressionTests::normalCloseWriteFailureRetainsWindowAndActivity()
+INFO   : fg::FocusRegressionTests::restartRecoversRunningPausedAndCompensatesPending() entering
+PASS   : fg::FocusRegressionTests::restartRecoversRunningPausedAndCompensatesPending()
+INFO   : fg::FocusRegressionTests::actualProcessTerminationRecovery() entering
+QINFO  : fg::FocusRegressionTests::actualProcessTerminationRecovery(Running) ISOLATED_PROCESS_KILLED_AND_RECOVERED Running
+PASS   : fg::FocusRegressionTests::actualProcessTerminationRecovery(Running)
+QINFO  : fg::FocusRegressionTests::actualProcessTerminationRecovery(Paused) ISOLATED_PROCESS_KILLED_AND_RECOVERED Paused
+PASS   : fg::FocusRegressionTests::actualProcessTerminationRecovery(Paused)
+INFO   : fg::FocusRegressionTests::emptyAndCrossMidnightStatisticsKeepSevenLocalDays() entering
+PASS   : fg::FocusRegressionTests::emptyAndCrossMidnightStatisticsKeepSevenLocalDays()
+INFO   : fg::FocusRegressionTests::twoReopensPreserveTaskFieldsAndCreationTime() entering
+PASS   : fg::FocusRegressionTests::twoReopensPreserveTaskFieldsAndCreationTime()
+INFO   : fg::FocusRegressionTests::todayHistoryRendersPendingSettledAndAbandoned() entering
+PASS   : fg::FocusRegressionTests::todayHistoryRendersPendingSettledAndAbandoned()
+INFO   : fg::FocusRegressionTests::cleanupTestCase() entering
+PASS   : fg::FocusRegressionTests::cleanupTestCase()
+Totals: 36 passed, 0 failed, 0 skipped, 0 blacklisted, 8304ms
+********* Finished testing of fg::FocusRegressionTests *********

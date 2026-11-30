@@ -1,0 +1,4 @@
+[1/4] Automatic MOC for target a_acceptance
+[2/4] Building CXX object CMakeFiles/a_acceptance.dir/a_acceptance_autogen/mocs_compilation.cpp.obj
+[3/4] Building CXX object CMakeFiles/a_acceptance.dir/acceptance.cpp.obj
+[4/4] Linking CXX executable a_acceptance.exe
