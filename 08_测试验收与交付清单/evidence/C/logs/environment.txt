@@ -5,9 +5,10 @@ Qt        6.11.2 mingw_64（含 QtTest / QtSql / QSQLITE 驱动）
 编译器     MinGW GCC 13.1.0 (x86_64-posix-seh-rev1)
 CMake      3.30.5
 Ninja      1.12.1
-构建类型   Debug，生成器 Ninja，构建目录 Qt_UI_Starter/build
-基线       main @ 136a69e8f226ee10705598d369c48731926eb09a
-            （已含 A 的 Live 装配与 B 的真实 Repository/Migrations）
+构建类型   Debug，生成器 Ninja，验收构建目录 Qt_UI_Starter/build_merge
+基线       main @ 92f2814fde4556ad1d64ed3e35e243788968a7f6
+            （已含 A 的 Live 装配、B 的真实 Repository/Migrations、D 的音量持久化）
+合并提交   b9c5429（feature/c-pet-reward-growth 合入上述 main）
 
 说明：本机 Qt 安装在 D:/Qt，配置统一带
       -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64

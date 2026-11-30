@@ -1,17 +1,17 @@
 # C 部分验收记录（2026-11-30）
 
-基线 `main @ 136a69e8`；分支 `feature/c-pet-reward-growth`。
+基线 `main @ 92f2814`（合并提交 `b9c5429`）；分支 `feature/c-pet-reward-growth`。
 环境与工具链见 `logs/environment.txt`；复现命令见 `复现命令.md`。
 
 ## 1 构建与测试总览
 
 | 步骤 | 命令 | 退出码 | 结果 |
 |---|---|---|---|
-| 配置 | `cmake -S Qt_UI_Starter -B build_verify -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64` | 0 | `Configuring done` / `Generating done` |
-| 构建 | `cmake --build build_verify -j 1` | 0 | 81/81 步全部完成，`libfg_ui.dll` / `FocusGarden.exe` / 全部测试目标链接通过 |
-| 测试 | `ctest --test-dir build_verify --output-on-failure` | 0 | **8/8 通过**（shell、b_repository、b_focus_regression、c_reward、c_pet、c_petpage、c_live、c_e2e） |
+| 配置 | `cmake -S Qt_UI_Starter -B build_merge -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64` | 0 | `Configuring done` / `Generating done` |
+| 构建 | `cmake --build build_merge -j 1` | 0 | 85/85 步全部完成，`libfg_ui.dll` / `FocusGarden.exe` / 全部测试目标链接通过 |
+| 测试 | `ctest --test-dir build_merge --output-on-failure` | 0 | **9/9 通过**（shell、d_services、b_repository、b_focus_regression、c_reward、c_pet、c_petpage、c_live、c_e2e） |
 
-`build_verify` 是全新目录：从零配置、从零编译（不是 `ninja: no work to do` 的增量结果），编译完立刻跑 CTest，两段日志分别是 `logs/c_build_verify.log` 与 `logs/c_ctest.log`。日常开发复用 `build/` 目录即可。
+`build_merge` 是全新目录：在合入 `main @ 92f2814` 之后从零配置、从零编译（不是 `ninja: no work to do` 的增量结果），编译完立刻跑 CTest，两段日志分别是 `logs/c_build_merge.log` 与 `logs/c_ctest.log`。日常开发复用 `build/` 目录即可。
 
 C 自有的 5 个目标用例数（QTest 展开后的 `Totals`）：
 
@@ -43,13 +43,15 @@ C 自有的 5 个目标用例数（QTest 展开后的 `Totals`）：
 
 | 尺寸 | 文件 | 结论 |
 |---|---|---|
-| 1280×720 | `pet_lv1_empty_1280x720.png`、`pet_lv2_after_feeds_1280x720.png`、`pet_lv3_maxed_1280x720.png`、`pet_lv3_feed_after_max_1280x720.png`、`pet_insufficient_*_1280x720.png` | 版式正常；页面内容高度约 795 px，底部"成长进度"在首屏之外，需纵向滚动（非截断） |
+| 1280×720 | `pet_lv1_empty_1280x720.png`、`pet_lv2_after_feeds_1280x720.png`、`pet_lv3_maxed_1280x720.png`、`pet_lv3_feed_after_max_1280x720.png`、`pet_insufficient_{before,after,dialog}_1280x720.png`、`pet_levelup_dialog_1280x720.png`、`pet_feed_failure_{dialog,after}_1280x720.png` | 版式正常；页面内容高度约 795 px，底部"成长进度"在首屏之外，需纵向滚动（非截断） |
 | 1366×768 | 同上 `_1366x768` | 三张指标卡与按钮完整可见 |
 | 1600×900 | 同上 `_1600x900` | 三张指标卡 + 成长进度条同屏完整可见 |
-| 升级框 | `pet_levelup_dialog_1366x768.png` | 「布丁成长到了 Lv.2」+「继续加油」 |
+| 升级框 | `pet_levelup_dialog_*.png`（三种尺寸） | 「布丁成长到了 Lv.2」+「继续加油」 |
 | 满级继续喂食 | `pet_lv3_maxed_1366x768.png`（63 币 / 150 EXP）→ `pet_lv3_feed_after_max_1366x768.png`（48 币 / 160 EXP） | 满级仍扣 15 币、加 10 EXP，等级保持 Lv.3，按钮始终可点 |
-| 余额不足 | `pet_insufficient_dialog_1366x768.png` | 「金币不足，完成专注后再来」，点前点后数值一致 |
-| 写库失败 | `pet_feed_failure_dialog_1366x768.png`、`pet_feed_failure_after_1366x768.png` | 「喂食失败，金币和宠物状态都没有变化，请重试。」，数值不变 |
+| 余额不足 | `pet_insufficient_dialog_*.png` | 「金币不足，完成专注后再来」，点前点后数值一致 |
+| 写库失败 | `pet_feed_failure_dialog_*.png`、`pet_feed_failure_after_*.png` | 「喂食失败，金币和宠物状态都没有变化，请重试。」，数值不变 |
+
+共 33 张：11 个场景 × 3 种窗口尺寸（弹窗图为对话框自身尺寸）。
 
 截图由 `fg_c_petshot` 在真实显示环境生成（offscreen 平台缺字体，中文会变方块），驱动的是真实 `Repository` 与主窗口，顶部为「正式数据 · 本地运行」。
 

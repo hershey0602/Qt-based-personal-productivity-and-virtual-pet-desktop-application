@@ -11,5 +11,5 @@ PASS   : TestCLive::ct06_feedRollbackKeepsValuesThenRetries()
 PASS   : TestCLive::ct06_duplicateOperationIdReturnsOriginalReceipt()
 PASS   : TestCLive::ct07_maxLevelStillFeedsOnRealDb()
 PASS   : TestCLive::cleanupTestCase()
-Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 506ms
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 444ms
 ********* Finished testing of TestCLive *********

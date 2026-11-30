@@ -1,15 +1,27 @@
 layout page=1060x795 minHint=622x795 window=1280x720
 dialog class=QMessageBox visible=1 size=217x90 attempt=0
-saved C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/08_测试验收与交付清单/evidence/C/screenshots/pet_insufficient_dialog_1280x720.png
-layout page=1146x807 minHint=656x807 window=1366x768
-dialog class=QMessageBox visible=1 size=217x90 attempt=0
-saved C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/08_测试验收与交付清单/evidence/C/screenshots/pet_insufficient_dialog_1366x768.png
-layout page=1350x807 minHint=656x807 window=1600x900
-dialog class=QMessageBox visible=1 size=217x90 attempt=0
-saved C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/08_测试验收与交付清单/evidence/C/screenshots/pet_insufficient_dialog_1600x900.png
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_insufficient_dialog_1280x720.png
 pre-feed modal=0
 dialog class=QDialog visible=1 size=400x198 attempt=0
-saved C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/08_测试验收与交付清单/evidence/C/screenshots/pet_levelup_dialog_1366x768.png
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_levelup_dialog_1280x720.png
 state5 levelup exp=50 level=2 coins=5
 dialog class=QMessageBox visible=1 size=337x90 attempt=0
-saved C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/08_测试验收与交付清单/evidence/C/screenshots/pet_feed_failure_dialog_1366x768.png
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_feed_failure_dialog_1280x720.png
+layout page=1146x807 minHint=656x807 window=1366x768
+dialog class=QMessageBox visible=1 size=217x90 attempt=0
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_insufficient_dialog_1366x768.png
+pre-feed modal=0
+dialog class=QDialog visible=1 size=400x198 attempt=0
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_levelup_dialog_1366x768.png
+state5 levelup exp=50 level=2 coins=5
+dialog class=QMessageBox visible=1 size=337x90 attempt=0
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_feed_failure_dialog_1366x768.png
+layout page=1350x807 minHint=656x807 window=1600x900
+dialog class=QMessageBox visible=1 size=217x90 attempt=0
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_insufficient_dialog_1600x900.png
+pre-feed modal=0
+dialog class=QDialog visible=1 size=400x198 attempt=0
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_levelup_dialog_1600x900.png
+state5 levelup exp=50 level=2 coins=5
+dialog class=QMessageBox visible=1 size=337x90 attempt=0
+saved 08_测试验收与交付清单/evidence/C/screenshots/pet_feed_failure_dialog_1600x900.png

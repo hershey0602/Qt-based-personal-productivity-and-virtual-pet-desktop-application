@@ -21,5 +21,5 @@ PASS   : TestPetManager::ct07_moodCapsAtOneHundred()
 PASS   : TestPetManager::signals_onlyOnAppliedChanges()
 PASS   : TestPetManager::pet_snapshotComesFromRepository()
 PASS   : TestPetManager::cleanupTestCase()
-Totals: 21 passed, 0 failed, 0 skipped, 0 blacklisted, 3ms
+Totals: 21 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
 ********* Finished testing of TestPetManager *********

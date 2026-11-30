@@ -1,9 +1,10 @@
 ********* Start testing of TestCEndToEnd *********
 Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
 PASS   : TestCEndToEnd::initTestCase()
+QINFO  : TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
 QWARN  : TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart() QFontDatabase: Cannot find font directory D:/Qt/6.11.2/mingw_64/lib/fonts.
 Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
 PASS   : TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
 PASS   : TestCEndToEnd::cleanupTestCase()
-Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 599ms
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 582ms
 ********* Finished testing of TestCEndToEnd *********

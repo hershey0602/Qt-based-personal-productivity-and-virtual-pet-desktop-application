@@ -1,0 +1,166 @@
+# configure
+-- The CXX compiler identification is GNU 13.1.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: D:/qt/Tools/mingw1310_64/bin/c++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- A Live service regression tests enabled
+-- Configuring done (3.3s)
+-- Generating done (0.9s)
+-- Build files have been written to: C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/build_merge
+configure_exit=0
+# build
+[1/85] Automatic MOC and UIC for target fg_ui
+[2/85] Automatic RCC for ../FocusGarden/resources.qrc
+[3/85] Automatic RCC for layouts.generated.qrc
+[4/85] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/mocs_compilation.cpp.obj
+[5/85] Building CXX object CMakeFiles/fg_ui.dir/src/AppComposition.cpp.obj
+[6/85] Building CXX object CMakeFiles/fg_ui.dir/src/MainWindow.cpp.obj
+[7/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/AppServices.cpp.obj
+[8/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/CompletionCoordinator.cpp.obj
+[9/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/Repository.cpp.obj
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/src/services/Repository.cpp: In member function 'virtual fg::Result<QList<fg::Task> > fg::Repository::todayTasks(const QDate&, int) const':
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/src/services/Repository.cpp:683:64: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  683 |     const QDateTime startLocal(date, QTime(0, 0), Qt::LocalTime);
+      |                                                                ^
+In file included from D:/qt/6.11.2/mingw_64/include/QtCore/qcborvalue.h:11,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/qcborarray.h:8,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/QtCore:55,
+                 from C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/src/contracts/DomainTypes.h:2,
+                 from C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/src/contracts/ServicePorts.h:2,
+                 from C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/src/services/Repository.h:2,
+                 from C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/src/services/Repository.cpp:1:
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+[10/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/TaskManager.cpp.obj
+[11/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/StatisticsService.cpp.obj
+[12/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/FocusEngine.cpp.obj
+[13/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/RewardService.cpp.obj
+[14/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/PetManager.cpp.obj
+[15/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/SettingsService.cpp.obj
+[16/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/MusicController.cpp.obj
+[17/85] Building CXX object CMakeFiles/fg_ui.dir/src/services/CompletionSound.cpp.obj
+[18/85] Building CXX object CMakeFiles/fg_ui.dir/src/storage/Migrations.cpp.obj
+[19/85] Building CXX object CMakeFiles/fg_ui.dir/src/mocks/MockPorts.cpp.obj
+[20/85] Building CXX object CMakeFiles/fg_ui.dir/src/ui/Components.cpp.obj
+[21/85] Building CXX object CMakeFiles/fg_ui.dir/src/ui/ConfirmDialog.cpp.obj
+[22/85] Building CXX object CMakeFiles/fg_ui.dir/src/ui/ResultDialog.cpp.obj
+[23/85] Building CXX object CMakeFiles/fg_ui.dir/src/ui/TaskEditDialog.cpp.obj
+[24/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/DashboardPage.cpp.obj
+[25/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/TaskPage.cpp.obj
+[26/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/FocusPage.cpp.obj
+[27/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/PetPage.cpp.obj
+[28/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/StatisticsPage.cpp.obj
+[29/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/MusicPage.cpp.obj
+[30/85] Building CXX object CMakeFiles/fg_ui.dir/src/pages/SettingsPage.cpp.obj
+[31/85] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/WENFJXGZEJ/qrc_resources.cpp.obj
+[32/85] Building CXX object CMakeFiles/fg_ui.dir/fg_ui_autogen/NYZGDIMM5N/qrc_layouts.generated.cpp.obj
+[33/85] Linking CXX shared library libfg_ui.dll
+[34/85] Automatic MOC and UIC for target fg_c_test_support
+[35/85] Building CXX object tests/c/CMakeFiles/fg_c_test_support.dir/fg_c_test_support_autogen/mocs_compilation.cpp.obj
+[36/85] Building CXX object tests/c/CMakeFiles/fg_c_test_support.dir/support/FakeRepository.cpp.obj
+[37/85] Linking CXX static library tests\c\libfg_c_test_support.a
+[38/85] Automatic MOC and UIC for target FocusGarden
+[39/85] Automatic MOC and UIC for target fg_tests
+[40/85] Automatic MOC and UIC for target fg_tests_d
+[41/85] Automatic MOC and UIC for target fg_tests_b
+[42/85] Automatic MOC and UIC for target fg_tests_b_regression
+[43/85] Automatic MOC and UIC for target fg_b_live_acceptance
+[44/85] Automatic MOC and UIC for target tst_c_reward
+[45/85] Automatic MOC and UIC for target tst_c_pet
+[46/85] Automatic MOC and UIC for target tst_c_petpage
+[47/85] Automatic MOC and UIC for target tst_c_live
+[48/85] Automatic MOC and UIC for target tst_c_e2e
+[49/85] Automatic MOC and UIC for target fg_c_petshot
+[50/85] Building CXX object CMakeFiles/FocusGarden.dir/FocusGarden_autogen/mocs_compilation.cpp.obj
+[51/85] Building CXX object CMakeFiles/FocusGarden.dir/src/main.cpp.obj
+[52/85] Building CXX object CMakeFiles/fg_tests.dir/fg_tests_autogen/mocs_compilation.cpp.obj
+[53/85] Building CXX object CMakeFiles/fg_tests.dir/tests/test_shell.cpp.obj
+[54/85] Building CXX object CMakeFiles/fg_tests_d.dir/fg_tests_d_autogen/mocs_compilation.cpp.obj
+[55/85] Building CXX object CMakeFiles/fg_tests_d.dir/tests/d/test_d_services.cpp.obj
+[56/85] Building CXX object tests/b/CMakeFiles/fg_tests_b.dir/fg_tests_b_autogen/mocs_compilation.cpp.obj
+[57/85] Building CXX object tests/b/CMakeFiles/fg_tests_b.dir/test_repository.cpp.obj
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::taskCrudFiltersAndSoftDelete()':
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:53:73: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+   53 |     first.dueAtUtc = QDateTime(QDate(2026, 11, 22), QTime(9, 0), Qt::UTC);
+      |                                                                         ^
+In file included from D:/qt/6.11.2/mingw_64/include/QtCore/qcborvalue.h:11,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/qcborarray.h:8,
+                 from D:/qt/6.11.2/mingw_64/include/QtCore/QtCore:55,
+                 from D:/qt/6.11.2/mingw_64/include/QtTest/QtTestDepends:3,
+                 from D:/qt/6.11.2/mingw_64/include/QtTest/QtTest:3,
+                 from C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:1:
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:63:75: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+   63 |     second.dueAtUtc = QDateTime(QDate(2026, 11, 22), QTime(10, 0), Qt::UTC);
+      |                                                                           ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::sessionLifecycleRewardAndStatistics()':
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:112:70: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  112 |     const QDateTime started(QDate(2026, 11, 22), QTime(8, 0), Qt::UTC);
+      |                                                                      ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::recoveryAbandonsOnlyInterruptedSessions()':
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:173:72: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  173 |     const QDateTime started(QDate(2026, 11, 21), QTime(23, 30), Qt::UTC);
+      |                                                                        ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:180:72: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  180 |     const QDateTime recovered(QDate(2026, 11, 22), QTime(8, 0), Qt::UTC);
+      |                                                                        ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp: In member function 'void RepositoryTests::feedingIsIdempotentAndAtomic()':
+C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/tests/b/test_repository.cpp:201:70: warning: 'QDateTime::QDateTime(QDate, QTime, Qt::TimeSpec, int)' is deprecated: Pass QTimeZone instead [-Wdeprecated-declarations]
+  201 |     const QDateTime started(QDate(2026, 11, 22), QTime(8, 0), Qt::UTC);
+      |                                                                      ^
+D:/qt/6.11.2/mingw_64/include/QtCore/qdatetime.h:391:5: note: declared here
+  391 |     QDateTime(QDate date, QTime time, Qt::TimeSpec spec, int offsetSeconds = 0);
+      |     ^~~~~~~~~
+[58/85] Building CXX object tests/b/CMakeFiles/fg_tests_b_regression.dir/fg_tests_b_regression_autogen/mocs_compilation.cpp.obj
+[59/85] Building CXX object tests/b/CMakeFiles/fg_tests_b_regression.dir/test_focus_regression.cpp.obj
+[60/85] Building CXX object tests/b/CMakeFiles/fg_b_live_acceptance.dir/fg_b_live_acceptance_autogen/mocs_compilation.cpp.obj
+[61/85] Building CXX object tests/b/CMakeFiles/fg_b_live_acceptance.dir/live_acceptance.cpp.obj
+[62/85] Building CXX object tests/c/CMakeFiles/tst_c_reward.dir/tst_c_reward_autogen/mocs_compilation.cpp.obj
+[63/85] Building CXX object tests/c/CMakeFiles/tst_c_reward.dir/tst_reward.cpp.obj
+[64/85] Building CXX object tests/c/CMakeFiles/tst_c_pet.dir/tst_c_pet_autogen/mocs_compilation.cpp.obj
+[65/85] Building CXX object tests/c/CMakeFiles/tst_c_pet.dir/tst_pet.cpp.obj
+[66/85] Building CXX object tests/c/CMakeFiles/tst_c_petpage.dir/tst_c_petpage_autogen/mocs_compilation.cpp.obj
+[67/85] Building CXX object tests/c/CMakeFiles/tst_c_petpage.dir/tst_petpage.cpp.obj
+[68/85] Building CXX object tests/c/CMakeFiles/tst_c_live.dir/tst_c_live_autogen/mocs_compilation.cpp.obj
+[69/85] Building CXX object tests/c/CMakeFiles/tst_c_live.dir/tst_c_live.cpp.obj
+[70/85] Building CXX object tests/c/CMakeFiles/tst_c_e2e.dir/tst_c_e2e_autogen/mocs_compilation.cpp.obj
+[71/85] Building CXX object tests/c/CMakeFiles/tst_c_e2e.dir/tst_c_e2e.cpp.obj
+[72/85] Building CXX object tests/c/CMakeFiles/fg_c_petshot.dir/fg_c_petshot_autogen/mocs_compilation.cpp.obj
+[73/85] Building CXX object tests/c/CMakeFiles/fg_c_petshot.dir/tools/petshot.cpp.obj
+[74/85] Linking CXX executable FocusGarden.exe
+[75/85] Linking CXX executable fg_tests.exe
+[76/85] Linking CXX executable fg_tests_d.exe
+[77/85] Linking CXX executable tests\b\fg_tests_b.exe
+[78/85] Linking CXX executable tests\b\fg_tests_b_regression.exe
+[79/85] Linking CXX executable tests\b\fg_b_live_acceptance.exe
+[80/85] Linking CXX executable tests\c\tst_c_reward.exe
+[81/85] Linking CXX executable tests\c\tst_c_pet.exe
+[82/85] Linking CXX executable tests\c\tst_c_petpage.exe
+[83/85] Linking CXX executable tests\c\tst_c_live.exe
+[84/85] Linking CXX executable tests\c\tst_c_e2e.exe
+[85/85] Linking CXX executable tests\c\fg_c_petshot.exe
+build_exit=0

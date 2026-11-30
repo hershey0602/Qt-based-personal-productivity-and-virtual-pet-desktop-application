@@ -18,5 +18,5 @@ QWARN  : TestPetPage::maxLevel_hidesProgressAndKeepsFeeding() This plugin does n
 QWARN  : TestPetPage::maxLevel_hidesProgressAndKeepsFeeding() This plugin does not support propagateSizeHints()
 PASS   : TestPetPage::maxLevel_hidesProgressAndKeepsFeeding()
 PASS   : TestPetPage::cleanupTestCase()
-Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 693ms
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 655ms
 ********* Finished testing of TestPetPage *********

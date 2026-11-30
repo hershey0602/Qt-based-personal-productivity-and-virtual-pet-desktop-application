@@ -1,6 +1,6 @@
 # C 部分交付说明（宠物 / 金币 / 喂食 / 成长）
 
-基线：`main @ 136a69e8`（已含 A 的 Live 装配、B 的真实 Repository 与 Migrations）
+基线：`main @ 92f2814`（已合入 A 的 Live 装配、B 的真实 Repository/Migrations、D 的音量持久化）
 分支：`feature/c-pet-reward-growth`
 构建环境与命令：见 `logs/environment.txt` 与 `复现命令.md`
 
@@ -47,15 +47,15 @@ C 只调用两个原子端口，不持有连接、不开事务、不写裸 SQL�
 
 | 内容 | 位置 |
 |---|---|
-| 完整构建（配置 + 从零编译，含退出码） | `logs/c_build_verify.log` |
-| CTest 汇总（8/8） | `logs/c_ctest.log` |
+| 完整构建（配置 + 从零编译，含退出码） | `logs/c_build_merge.log` |
+| CTest 汇总（9/9） | `logs/c_ctest.log` |
 | 各测试目标明细（PASS/FAIL 逐条） | `logs/c_{reward,pet,petpage,live,e2e}.txt` |
 | 截图工具运行日志（含数值） | `logs/c_petshot.log` |
-| 1280×720 / 1366×768 / 1600×900 宠物页 | `screenshots/pet_lv{1,2,3}_*_{size}.png` |
+| 1280×720 / 1366×768 / 1600×900 宠物页 | `screenshots/pet_lv{1,2,3}_*_{size}.png`（共 33 张） |
 | 满级继续喂食前后对比 | `screenshots/pet_lv3_maxed_*.png` vs `pet_lv3_feed_after_max_*.png` |
-| 升级框 | `screenshots/pet_levelup_dialog_1366x768.png` |
-| 余额不足反馈 | `screenshots/pet_insufficient_dialog_*.png` |
-| 写库失败反馈 | `screenshots/pet_feed_failure_dialog_1366x768.png` |
+| 升级框 | `screenshots/pet_levelup_dialog_*.png` |
+| 余额不足反馈 | `screenshots/pet_insufficient_{before,after,dialog}_*.png` |
+| 写库失败反馈 | `screenshots/pet_feed_failure_{dialog,after}_*.png` |
 
 ## 6 已知边界
 

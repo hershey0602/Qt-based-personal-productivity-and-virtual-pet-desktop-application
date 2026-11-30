@@ -1,25 +1,27 @@
-# ctest --test-dir Qt_UI_Starter/build_verify --output-on-failure
-# build_verify 是全新目录：cmake 配置 + cmake --build -j 1 从零编译后立刻跑
-Internal ctest changing into directory: C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/Qt_UI_Starter/build_verify
-Test project C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/FocusGarden_C_fix/Qt_UI_Starter/build_verify
+# ctest --test-dir Qt_UI_Starter/build_merge --output-on-failure
+# build_merge 为全新目录：在合并后的 main @ 92f2814 上从零配置、从零编译后立即运行
+Internal ctest changing into directory: C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/build_merge
+Test project C:/Users/spong/WorkBuddy/2026-11-25-21-31-52/repo_push/Qt_UI_Starter/build_merge
     Start 1: shell
-1/8 Test #1: shell ............................   Passed    1.80 sec
-    Start 2: b_repository
-2/8 Test #2: b_repository .....................   Passed    0.19 sec
-    Start 3: b_focus_regression
-3/8 Test #3: b_focus_regression ...............   Passed    4.64 sec
-    Start 4: c_reward
-4/8 Test #4: c_reward .........................   Passed    0.04 sec
-    Start 5: c_pet
-5/8 Test #5: c_pet ............................   Passed    0.04 sec
-    Start 6: c_petpage
-6/8 Test #6: c_petpage ........................   Passed    0.74 sec
-    Start 7: c_live
-7/8 Test #7: c_live ...........................   Passed    0.57 sec
-    Start 8: c_e2e
-8/8 Test #8: c_e2e ............................   Passed    0.67 sec
+1/9 Test #1: shell ............................   Passed    2.55 sec
+    Start 2: d_services
+2/9 Test #2: d_services .......................   Passed    1.16 sec
+    Start 3: b_repository
+3/9 Test #3: b_repository .....................   Passed    0.19 sec
+    Start 4: b_focus_regression
+4/9 Test #4: b_focus_regression ...............   Passed    4.29 sec
+    Start 5: c_reward
+5/9 Test #5: c_reward .........................   Passed    0.05 sec
+    Start 6: c_pet
+6/9 Test #6: c_pet ............................   Passed    0.04 sec
+    Start 7: c_petpage
+7/9 Test #7: c_petpage ........................   Passed    0.70 sec
+    Start 8: c_live
+8/9 Test #8: c_live ...........................   Passed    0.49 sec
+    Start 9: c_e2e
+9/9 Test #9: c_e2e ............................   Passed    1.01 sec
 
-100% tests passed, 0 tests failed out of 8
+100% tests passed, 0 tests failed out of 9
 
-Total Test time (real) =   8.75 sec
+Total Test time (real) =  10.53 sec
 exit_code=0
