@@ -1,0 +1,57 @@
+D 部署脚本核对与 Release 打包记录
+时间：2026-11-30（Asia/Shanghai）
+机器：本机（Windows 11，MNE507ZA2-3）—— 不是异机，异机项仍待执行
+源码基线：main(PR #5 de2e617 + PR #6 136a69e) + D 修复，合并提交 cc2ae6e / 3c42899
+
+[1] 脚本核对 Qt_UI_Starter/deployment/deploy.ps1
+  - windeployqt: C:\Qt\6.11.2\mingw_64\bin\windeployqt.exe（存在，直接使用当前 Kit）
+  - 复制 FocusGarden.exe、libfg_ui.dll、Qt6Sql.dll、sqldrivers/qsqlite.dll
+  - 对 exe 与 dll 各跑一次 windeployqt --release --no-translations
+  - 无临时导出参数、无手工补 DLL
+
+[2] Release 构建（合并后源码树）
+  cmake -S Qt_UI_Starter -B build/release-final -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release ...
+  cmake --build build/release-final --target FocusGarden --parallel 4   -> exit=0
+
+[3] 打包
+  deploy.ps1 -BuildDirectory build/release-final -OutputDirectory build/release-final/deploy-output   -> exit=0
+  根目录文件数=19；子目录=generic,iconengines,imageformats,multimedia,networkinformation,platforms,sqldrivers,styles,tls
+  avcodec-61.dll             15974200
+  avformat-61.dll             3569464
+  avutil-59.dll               1048376
+  D3Dcompiler_47.dll          4173928
+  FocusGarden.exe              141863
+  libfg_ui.dll                4021890
+  libgcc_s_seh-1.dll           109056
+  libstdc++-6.dll             2243072
+  libwinpthread-1.dll           53248
+  opengl32sw.dll             20639888
+  Qt6Core.dll                11279200
+  Qt6Gui.dll                 11491160
+  Qt6Multimedia.dll           1391960
+  Qt6Network.dll              1994584
+  Qt6Sql.dll                   337240
+  Qt6Svg.dll                   632664
+  Qt6Widgets.dll              7199064
+  swresample-5.dll             134456
+  swscale-8.dll                662840
+  [generic] 1 个文件
+  [iconengines] 1 个文件
+  [imageformats] 4 个文件
+  [multimedia] 2 个文件
+  [networkinformation] 1 个文件
+  [platforms] 1 个文件
+  [sqldrivers] 6 个文件
+  [styles] 1 个文件
+  [tls] 2 个文件
+
+[4] 打包产物冒烟（PATH 仅 C:\Windows\system32;C:\Windows，不含任何 Qt/MinGW 目录）
+  FocusGarden.exe --live --capture <dir> -> exit=0
+  产出 10 张截图（7 页面 + dashboard 三尺寸）：平台插件、SVG、FFmpeg、SQLite 均可加载
+  Live 初始化成功（B 的持久化已并入），数据库与 app.ini 写入应用数据目录
+
+[5] 结论与缺口
+  - 脚本可直接使用当前 Kit 与产物：通过
+  - Release 打包依赖齐全：Qt6 Core/Gui/Widgets/Svg/Sql/Multimedia、FFmpeg(avcodec/avformat/avutil/swscale/swresample)、MinGW 运行库、qsqlite
+  - 异机（未安装 Qt 的 Windows 电脑）启动、图片、数据库读写、本地音频：未执行，登记待执行
+  - 本机冒烟不得当作异机部署通过

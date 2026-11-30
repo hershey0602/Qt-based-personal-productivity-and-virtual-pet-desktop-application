@@ -1,0 +1,43 @@
+D-T12 异机验收记录（2026-11-30）
+
+一、目标机环境（来自 01_system.png / 02_resolution.png）
+  计算机名 ：LAPTOP-LUF5CO9V（用户名 Lenovo）—— 与开发机 MNE507ZA2-3 不是同一台
+  系统     ：Microsoft Windows 11 家庭中文版，10.0.26300 build 26300（64 位）
+  机型     ：LENOVO ThinkPad T14p Gen 3（21RU / 21RUA003CD）
+  处理器   ：Intel(R) Core(TM) Ultra 9 285H，16 核 16 逻辑处理器
+  内存     ：64.0 GB
+  显示     ：3072 × 1920，缩放 200%
+  时区     ：中国标准时间
+
+二、未安装 Qt 的证明（来自 03_no_qt.png）
+  C:\Users\Lenovo>where windeployqt
+  INFO: Could not find files for the given pattern(s).
+  说明该机没有 Qt 开发环境，产物只能依赖打包目录内自带的 Qt DLL 与插件运行。
+
+三、被测产物
+  由 D:\qt_project\focusgarden\build\release-final 经 deployment/deploy.ps1 打包的 deploy-output，
+  整目录拷贝到目标机 D:\FocusGardon\ 下运行：
+  根目录 19 个文件（FocusGarden.exe、libfg_ui.dll、Qt6 Core/Gui/Widgets/Svg/Sql/Multimedia/Network、
+  FFmpeg avcodec/avformat/avutil/swscale/swresample、MinGW 运行库、opengl32sw、D3Dcompiler_47），
+  子目录 generic/iconengines/imageformats/multimedia/networkinformation/platforms/sqldrivers/styles/tls。
+
+四、逐项结果（人工截图，未修改内容）
+  04_boot.png                 启动：主界面正常显示（左侧导航 + 总览页），无缺 DLL、无报错弹窗
+  05_music_playing.png        音乐：导入 d_t12_test.wav，双击播放，00:02 / 01:00，按钮显示“暂停”，进度在走
+  06_settings_changed.png     设置：改为 50 分钟 / 10 分钟 / 完成提示音关闭
+  07_settings_after_restart.png  关闭并重启后：仍为 50 分钟 / 10 分钟 / 关闭 → 配置落盘并恢复
+  08_audio_after_restart.png  重启后再次播放：00:01 / 01:00，按钮“暂停” → 歌单与音量恢复，未自动播放
+  09_appdata.png              数据目录 %APPDATA%\FocusGardenStudentTeam\FocusGarden 内有 app.ini 与
+                              focusgarden.sqlite（48 KB，19:15 写入）→ 数据库真实创建
+  app.ini                     [preferences] defaultFocusMinutes=50 / defaultRestMinutes=10 /
+                              completionSoundEnabled=false；[music] 仅本机绝对路径，volume=70
+  focusgarden.sqlite          49152 字节，SQLite 格式文件
+
+五、结论
+  目标机未安装 Qt，Release 产物可独立启动；图片/SVG、SQLite 数据库读写、本地 wav 真实播放、
+  设置即时保存与重启恢复均在异机通过。与本机冒烟（logs/deploy-check.txt）相互独立。
+
+六、限制说明
+  - 未测试 25 分钟自然完成、奖励/统计等跨角色链路（属共同验收项，不在 D-T12 范围）。
+  - 测试音频为 60 秒 440Hz 正弦 wav，不包含任何无权分发的音乐。
+  - focusgarden.sqlite 为本次验收产生的空业务库（仅含表结构与本机设置），不含个人数据。
