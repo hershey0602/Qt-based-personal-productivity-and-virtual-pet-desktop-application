@@ -21,6 +21,7 @@ add_executable(d_service_verify
 )
 target_include_directories(d_service_verify PRIVATE "${FG_STARTER_DIR}/src")
 target_compile_definitions(d_service_verify PRIVATE
+    FG_UI_BUILD
     FG_AUDIO_PATH="${FG_REPO_DIR}/FocusGarden/UI_ASSETS/audio/sfx_focus_complete.wav"
 )
 target_link_libraries(d_service_verify PRIVATE

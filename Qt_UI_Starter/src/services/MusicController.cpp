@@ -301,7 +301,6 @@ OperationResult MusicController::remove(int index)
         return invalidIndexError();
     }
     const bool wasCurrent = snapshot_.currentIndex.has_value() && *snapshot_.currentIndex == index;
-    const bool wasPlaying = player_.playbackState() == QMediaPlayer::PlayingState;
     MusicPreferences candidate = preferences_;
     candidate.localPaths.removeAll(snapshot_.tracks.at(index).absolutePath);
     const auto saved = settings_.saveMusicPreferences(candidate);
@@ -328,7 +327,11 @@ OperationResult MusicController::remove(int index)
         snapshot_.seekable = false;
         const int validReplacement = validTrack(replacement) ? replacement : findNextValid(replacement, 1);
         if (validReplacement >= 0) {
-            selectInternal(validReplacement, wasPlaying);
+            // Removing the selected track is explicitly a stop operation.  In
+            // particular, do not carry a preceding Playing state over to the
+            // replacement: selectInternal() would otherwise call play() and
+            // leave the real QMediaPlayer running while the UI says stopped.
+            selectInternal(validReplacement, false);
         }
     } else if (snapshot_.currentIndex.has_value() && *snapshot_.currentIndex > index) {
         --*snapshot_.currentIndex;

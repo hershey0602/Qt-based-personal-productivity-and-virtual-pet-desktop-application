@@ -24,6 +24,10 @@ private slots:
     void d_t03_previousNextWrap();
     void d_t04_seekAndVolume();
     void d_t05_badPathSingleError();
+    void d_f01_removeCurrentStops_data();
+    void d_f01_removeCurrentStops();
+    void d_f01_removeNonCurrentKeepsPlaying();
+    void d_f01_removeCurrentWithNoValidReplacementStops();
     void d_t06_rebuildRestoresWithoutAutoplay();
     void d_t07_preferencesPersist();
     void d_t09_completionSoundSwitchAndDedup();
@@ -194,6 +198,90 @@ void DServiceVerify::d_t05_badPathSingleError()
     QCOMPARE(errors.count(), 1);
 }
 
+void DServiceVerify::d_f01_removeCurrentStops_data()
+{
+    QTest::addColumn<int>("initialState");
+    QTest::newRow("playing") << static_cast<int>(PlaybackState::Playing);
+    QTest::newRow("paused") << static_cast<int>(PlaybackState::Paused);
+    QTest::newRow("stopped") << static_cast<int>(PlaybackState::Stopped);
+}
+
+void DServiceVerify::d_f01_removeCurrentStops()
+{
+    QFETCH(int, initialState);
+    std::unique_ptr<SettingsService> settings(makeSettings());
+    MusicPreferences music;
+    music.localPaths = {audioPath1_, audioPath2_};
+    QVERIFY(settings->saveMusicPreferences(music).ok);
+    std::unique_ptr<MusicController> controller(makeController(*settings));
+    QVERIFY(controller);
+    QVERIFY(controller->select(0).ok);
+
+    if (initialState != static_cast<int>(PlaybackState::Stopped)) {
+        QVERIFY(controller->playPause().ok);
+        QVERIFY2(waitForPlaying(*controller), "QMediaPlayer never entered PlayingState before removal");
+        QVERIFY(waitForPosition(*controller, 1));
+        if (initialState == static_cast<int>(PlaybackState::Paused)) {
+            QVERIFY(controller->playPause().ok);
+            QTRY_COMPARE_WITH_TIMEOUT(controller->snapshot().state, PlaybackState::Paused, 1000);
+        }
+    }
+
+    QVERIFY(controller->remove(0).ok);
+    QCOMPARE(controller->snapshot().currentIndex.value_or(-1), 0);
+    QCOMPARE(controller->snapshot().tracks.at(0).absolutePath, audioPath2_);
+    QCOMPARE(controller->snapshot().state, PlaybackState::Stopped);
+    QCOMPARE(controller->snapshot().positionMs, qint64(0));
+    QVERIFY(QFileInfo::exists(audioPath1_));
+
+    // QMediaPlayer state changes are asynchronous.  Keep processing events
+    // after removal so a queued playback callback cannot resume the
+    // replacement track unnoticed.
+    QTest::qWait(250);
+    QCOMPARE(controller->snapshot().state, PlaybackState::Stopped);
+    QCOMPARE(controller->snapshot().positionMs, qint64(0));
+}
+
+void DServiceVerify::d_f01_removeNonCurrentKeepsPlaying()
+{
+    std::unique_ptr<SettingsService> settings(makeSettings());
+    MusicPreferences music;
+    music.localPaths = {audioPath1_, audioPath2_};
+    QVERIFY(settings->saveMusicPreferences(music).ok);
+    std::unique_ptr<MusicController> controller(makeController(*settings));
+    QVERIFY(controller);
+    QVERIFY(controller->select(1).ok);
+    QVERIFY(controller->playPause().ok);
+    QVERIFY(waitForPlaying(*controller));
+    QVERIFY(controller->remove(0).ok);
+    QCOMPARE(controller->snapshot().currentIndex.value_or(-1), 0);
+    QCOMPARE(controller->snapshot().tracks.at(0).absolutePath, audioPath2_);
+    QTest::qWait(150);
+    QCOMPARE(controller->snapshot().state, PlaybackState::Playing);
+    QVERIFY(QFileInfo::exists(audioPath1_));
+}
+
+void DServiceVerify::d_f01_removeCurrentWithNoValidReplacementStops()
+{
+    std::unique_ptr<SettingsService> settings(makeSettings());
+    const QString unavailable = temp_.filePath(QStringLiteral("unavailable.wav"));
+    MusicPreferences music;
+    music.localPaths = {audioPath1_, unavailable};
+    QVERIFY(settings->saveMusicPreferences(music).ok);
+    std::unique_ptr<MusicController> controller(makeController(*settings));
+    QVERIFY(controller);
+    QVERIFY(controller->select(0).ok);
+    QVERIFY(controller->playPause().ok);
+    QVERIFY(waitForPlaying(*controller));
+    QVERIFY(controller->remove(0).ok);
+    QVERIFY(!controller->snapshot().currentIndex.has_value());
+    QCOMPARE(controller->snapshot().state, PlaybackState::Stopped);
+    QCOMPARE(controller->snapshot().positionMs, qint64(0));
+    QTest::qWait(150);
+    QCOMPARE(controller->snapshot().state, PlaybackState::Stopped);
+    QVERIFY(QFileInfo::exists(audioPath1_));
+}
+
 void DServiceVerify::d_t06_rebuildRestoresWithoutAutoplay()
 {
     std::unique_ptr<SettingsService> settings(makeSettings());
@@ -264,11 +352,9 @@ void DServiceVerify::d_t09_completionSoundSwitchAndDedup()
 
 void DServiceVerify::d_t01b_mp3Playback()
 {
-    const QString mp3 = qEnvironmentVariable(
-        "FG_MP3_PATH",
-        QStringLiteral("D:/qt_project/focusgarden/build/release-deploy/test-mp3.mp3"));
+    const QString mp3 = qEnvironmentVariable("FG_MP3_PATH");
     if (!QFile::exists(mp3)) {
-        QSKIP(qPrintable(QStringLiteral("未提供 mp3 样本: ") + mp3));
+        QSKIP("未提供 mp3 样本；请通过 FG_MP3_PATH 指定本机有权使用的样本");
     }
     std::unique_ptr<SettingsService> settings(makeSettings());
     MusicPreferences music;

@@ -1,18 +1,12 @@
-# D 测试构建登记变更说明（交 A）
+# D 测试构建登记状态
 
-请由 A 在公共构建文件中登记以下测试，不由 D 直接修改 `CMakeLists.txt`：
+根 `Qt_UI_Starter/CMakeLists.txt` 已注册 `fg_tests_d` 和 `d_services`；D 不再新增同名目标。
 
-```cmake
-add_executable(fg_tests_d tests/d/test_d_services.cpp)
-target_link_libraries(fg_tests_d PRIVATE fg_ui Qt6::Test)
-add_test(NAME d_services COMMAND fg_tests_d -platform offscreen)
-```
-
-验证命令：
+验证命令（Qt 6.11.2 / MinGW 13.1.0）：
 
 ```powershell
-& 'C:\Qt\Tools\CMake_64\bin\cmake.exe' --build 'D:\qt_project\focusgarden\build-d' --target fg_tests_d
-& 'C:\Qt\Tools\CMake_64\bin\ctest.exe' --test-dir 'D:\qt_project\focusgarden\build-d' -R d_services --output-on-failure
+& 'C:\Qt\Tools\CMake_64\bin\cmake.exe' --build 'D:\qt_project\focusgarden\build\post-merge' --target fg_tests_d
+& 'C:\Qt\Tools\CMake_64\bin\ctest.exe' --test-dir 'D:\qt_project\focusgarden\build\post-merge' -R d_services --output-on-failure
 ```
 
-当前状态：登记待 A 合并；本机配置阶段因缺少 Ninja/MinGW Make 生成器未执行。
+当前状态：已接入。`fg_tests_d` 包含 4 个 D 业务槽（QtTest 总计 6 个执行项，含 init/cleanup）；独立的 `tests/d/verify/d_service_verify` 另行构建和统计，避免重复计算。
