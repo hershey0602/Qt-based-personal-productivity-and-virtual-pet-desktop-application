@@ -101,6 +101,15 @@ OperationResult MusicController::missingTrackError(const QString& path) const
 
 OperationResult MusicController::loadPlaylist()
 {
+    const QString currentPath =
+        snapshot_.currentIndex.has_value() && validIndex(*snapshot_.currentIndex)
+            ? snapshot_.tracks.at(*snapshot_.currentIndex).absolutePath
+            : QString();
+    const PlaybackState previousState = snapshot_.state;
+    const qint64 previousPosition = snapshot_.positionMs;
+    const qint64 previousDuration = snapshot_.durationMs;
+    const bool previousSeekable = snapshot_.seekable;
+
     preferences_ = settings_.musicPreferences();
     snapshot_ = MusicSnapshot{};
     snapshot_.volume = qBound(0, preferences_.volume, 100);
@@ -117,6 +126,23 @@ OperationResult MusicController::loadPlaylist()
         snapshot_.tracks.push_back({absolute, trackName(absolute), info.exists() && info.isFile()});
     }
     playlistLoaded_ = true;
+    // 导入只追加清单，不能把正在播放的曲目、进度和按钮状态重置成 Stopped。
+    if (!currentPath.isEmpty()) {
+        for (int i = 0; i < snapshot_.tracks.size(); ++i) {
+            if (snapshot_.tracks.at(i).absolutePath == currentPath) {
+                snapshot_.currentIndex = i;
+                snapshot_.state = previousState;
+                snapshot_.positionMs = previousPosition;
+                snapshot_.durationMs = previousDuration;
+                snapshot_.seekable = previousSeekable;
+                break;
+            }
+        }
+        if (!snapshot_.currentIndex.has_value()) {
+            player_.stop();
+            loadedPath_.clear();
+        }
+    }
     emitSnapshot();
     return {true, {}};
 }
@@ -178,13 +204,17 @@ OperationResult MusicController::selectInternal(int index, bool resumePlayback)
         return missingTrackError(snapshot_.tracks[index].absolutePath);
     }
 
+    const QString path = snapshot_.tracks.at(index).absolutePath;
     player_.stop();
-    player_.setSource(QUrl::fromLocalFile(snapshot_.tracks[index].absolutePath));
+    if (loadedPath_ != path) {
+        player_.setSource(QUrl::fromLocalFile(path));
+        loadedPath_ = path;
+        snapshot_.durationMs = 0;
+        snapshot_.seekable = false;
+    }
     snapshot_.currentIndex = index;
     snapshot_.state = PlaybackState::Stopped;
     snapshot_.positionMs = 0;
-    snapshot_.durationMs = 0;
-    snapshot_.seekable = false;
     emitSnapshot();
     if (resumePlayback) {
         player_.play();

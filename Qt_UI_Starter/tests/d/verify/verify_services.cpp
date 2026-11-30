@@ -28,6 +28,8 @@ private slots:
     void d_f01_removeCurrentStops();
     void d_f01_removeNonCurrentKeepsPlaying();
     void d_f01_removeCurrentWithNoValidReplacementStops();
+    void d_f02_reselectSameTrackKeepsDuration();
+    void d_f02_importWhilePlayingKeepsState();
     void d_t06_rebuildRestoresWithoutAutoplay();
     void d_t07_preferencesPersist();
     void d_t09_completionSoundSwitchAndDedup();
@@ -280,6 +282,52 @@ void DServiceVerify::d_f01_removeCurrentWithNoValidReplacementStops()
     QTest::qWait(150);
     QCOMPARE(controller->snapshot().state, PlaybackState::Stopped);
     QVERIFY(QFileInfo::exists(audioPath1_));
+}
+
+void DServiceVerify::d_f02_reselectSameTrackKeepsDuration()
+{
+    std::unique_ptr<SettingsService> settings(makeSettings());
+    MusicPreferences music;
+    music.localPaths = {audioPath1_, audioPath2_};
+    QVERIFY(settings->saveMusicPreferences(music).ok);
+    std::unique_ptr<MusicController> controller(makeController(*settings));
+    QVERIFY(controller);
+    QVERIFY(controller->select(0).ok);
+    QTRY_VERIFY_WITH_TIMEOUT(controller->snapshot().durationMs > 0, 5000);
+    QVERIFY(controller->snapshot().seekable);
+    // 界面真实施加：先单击选中，再双击播放同一首，会再次 select 相同索引。
+    QVERIFY(controller->select(0).ok);
+    QVERIFY(controller->playPause().ok);
+    QVERIFY(waitForPlaying(*controller));
+    QVERIFY(waitForPosition(*controller, 200));
+    QVERIFY2(controller->snapshot().durationMs > 0,
+             "重新选中同一曲目后时长被清空，进度条将永久禁用");
+    QTRY_VERIFY_WITH_TIMEOUT(controller->snapshot().seekable, 5000);
+    const qint64 target = qMax<qint64>(1, controller->snapshot().durationMs / 2);
+    QVERIFY(controller->seek(target).ok);
+    QTRY_VERIFY_WITH_TIMEOUT(qAbs(controller->snapshot().positionMs - target) < 300, 3000);
+}
+
+void DServiceVerify::d_f02_importWhilePlayingKeepsState()
+{
+    std::unique_ptr<SettingsService> settings(makeSettings());
+    MusicPreferences music;
+    music.localPaths = {audioPath1_};
+    QVERIFY(settings->saveMusicPreferences(music).ok);
+    std::unique_ptr<MusicController> controller(makeController(*settings));
+    QVERIFY(controller);
+    QVERIFY(controller->select(0).ok);
+    QVERIFY(controller->playPause().ok);
+    QVERIFY(waitForPlaying(*controller));
+    QVERIFY(waitForPosition(*controller, 300));
+    QVERIFY(controller->importFiles({audioPath2_}).ok);
+    QCOMPARE(controller->snapshot().tracks.size(), 2);
+    QCOMPARE(controller->snapshot().currentIndex.value_or(-1), 0);
+    QCOMPARE(controller->snapshot().state, PlaybackState::Playing);
+    QVERIFY(controller->snapshot().durationMs > 0);
+    // 短样本可能在导入窗口内自然播完并循环回首，只要求仍在真实推进。
+    QVERIFY2(waitForPosition(*controller, 100), "导入后播放器不再推进，界面会显示停止但仍在响或反之");
+    QVERIFY(controller->stop().ok);
 }
 
 void DServiceVerify::d_t06_rebuildRestoresWithoutAutoplay()

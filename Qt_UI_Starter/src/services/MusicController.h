@@ -24,6 +24,7 @@ private:
  QAudioOutput audioOutput_;
  MusicPreferences preferences_{};
  MusicSnapshot snapshot_{};
+ QString loadedPath_;
  bool playlistLoaded_=false;
  bool handlingMediaError_=false;
 
