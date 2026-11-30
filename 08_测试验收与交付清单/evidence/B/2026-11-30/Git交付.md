@@ -6,7 +6,7 @@
 - 今日记录补充：f9c36dab3a5e1dec6d7d326bedfd404bc3b26c1f。
 - 证据提交：以本文件所在的Git提交为准。
 - 远端main核对值：649445632976595927f12f65d184607eff76cd81。
-- 推送与PR尚待实际远端确认；当前未创建PR，不能编造链接。
+- 已尝试非交互推送，但本机Git凭据不可用，返回128：`Cannot prompt because user interactivity has been disabled` / `could not read Username for https://github.com`。此次推送未成功，当前未创建PR。
 - Git Credential Manager 2.9.1；本轮非交互凭据读取未得到GitHub凭据，需要本机用户完成一次GitHub登录。
 
 完成本机验证后，仅推送本人分支：
