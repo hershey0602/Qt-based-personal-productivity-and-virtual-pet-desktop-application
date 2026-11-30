@@ -40,8 +40,8 @@
 | D-T05 | **通过（Live + 服务级）** | `live-ui/music_removed_stopped_*`、`music_error_badfile_dialog.png`、`music_after_badfile_*`；`F01_REMOVE_CURRENT(state=0 position=0)`、`F01_REMOVE_AFTER_900MS(state=0)`；`d_f01_*` 5 条 | 播放中移除当前曲：立即停止、位置归零、选中相邻项但不续播，900ms 观察期后未回到 Playing；损坏 mp3 播放时只弹一次"音频文件不可用"，观察期无错误风暴、无崩溃。播放前/播放中移动或删除磁盘文件的独立用例仍缺 |
 | D-T06 | **通过（Live）** | `ui_evidence_restart.log`：`RESTART_MUSIC tracks=2 current=none state=0 volume=100 position=0`；`live-ui/music_after_restart_*`；`d_t06_rebuildRestoresWithoutAutoplay` | 重启后歌单与音量恢复，未自动播放；数据仅在应用数据目录，仓库不含歌曲 |
 | D-T07 | **通过（Live）** | `T07_SETTINGS_SAVED focus=50 rest=10 sound=0`、`T07_SETTINGS_AFTER_PAGE_SWITCH`、`RESTART_PREFS focus=50 rest=10 sound=0`；`live-ui/settings_changed_*`、`settings_after_restart_*` | 三项改动即保存、无保存按钮；切页与重启值一致；页面渲染用 `QSignalBlocker` 不反向写配置 |
-| D-T08 | 部分 | 前次复跑（`SettingsService::persist` 写失败回滚，不改内存、不发成功信号） | 本轮未改 SettingsService，未重新注入写失败；登记为"前次通过、本轮未复跑" |
-| D-T09 | 部分 | 前次复跑（当前轮 25 / 下一轮读新默认 50 联动） | B 已合并，可复测；本轮未新增用例，登记为"前次通过、待联测复核" |
+| D-T08 | **通过（服务级，本轮复跑）** | `d_t08_saveFailureKeepsMemoryAndSignals`（`logs/d-verify-run.txt`） | 设置文件父级不可写时：`savePreferences` 返回失败且错误信息非空、`preferencesChanged` 计数 0、内存值保持旧值、磁盘无配置文件；连续两次失败不会变成"部分成功"。界面侧"控件恢复旧值/只一次提示"由 SettingsPage 在失败分支回填（本轮未单独点按） |
+| D-T09 | 待联测（本轮已确认用例存在但未等待） | B 的 `tests/b/live_acceptance.cpp::real25MinutesAndLiveRestart`（`fg_b_live_acceptance`） | 该用例在真实 25 分钟会话结束后断言"当前轮 plannedSeconds 仍为 1500、`prepareNextRound` 后为 3000/600"。本轮实际启动过该程序，日志可见 `REAL25_START/PAUSE/RESUME` 与倒计时正常，但未等待 25 分钟即终止，**不作为通过证据**；D 侧设置持久化已由 D-T07 覆盖 |
 | D-T10 | 部分 | `d_t09_completionSoundSwitchAndDedup`；`fg_tests_d` 的 `completionSoundHonoursDisabledSetting` | 服务级：同 sessionId 去重、开关关闭不播；**自然完成→保存→播提示音的真实链路未联测**（需 B 的完成记录实际落库） |
 | D-T11 | 部分 | 本文档第五节 | 全组清单已建；A/B 已合并项按各自证据登记，跨角色用例待联测 |
 | D-T12 | 未执行（异机） | `Qt_UI_Starter/deployment/deploy.ps1`；`logs/deploy-check.txt`；`deploy-smoke_dashboard_1280x720.png` | 无第二台未装 Qt 的电脑；已完成脚本核对、Release 打包，并在**去掉 PATH 中所有 Qt/MinGW 目录**的本机上冒烟通过（exit 0、界面可出图、Live 数据库初始化成功、FFmpeg 音频后端加载）。本机冒烟不等于异机通过 |
@@ -68,7 +68,7 @@
 | 主工程构建（合入 main 后） | `cmake --build build/post-merge` | 0 | 成功 | — |
 | CTest | `ctest --output-on-failure` | 0 | **4/4 passed**（shell、d_services、b_repository、b_focus_regression） | — |
 | `fg_tests_d` | `fg_tests_d.exe -o ...` | 0 | **6 passed / 0 failed**（4 个 D 业务槽 + init/cleanup） | `logs/fg_tests_d-run.txt` |
-| 独立验证工程 | `d_service_verify.exe -o ...`（`FG_MP3_PATH` 指定 mp3 样本） | 0 | **18 passed / 0 failed / 0 skipped**，5551ms | `logs/d-verify-run.txt` |
+| 独立验证工程 | `d_service_verify.exe -o ...`（`FG_MP3_PATH` 指定 mp3 样本） | 0 | **19 passed / 0 failed / 0 skipped**，7251ms（新增 D-T08 写失败回滚用例） | `logs/d-verify-run.txt` |
 | Live 界面采集 | `d_ui_evidence.exe <dir> full` / `restart` | 0 / 0 | 全部断言符合预期 | `live-ui/ui_evidence_full.log`、`ui_evidence_restart.log` |
 
 mp3 用例只有在 `FG_MP3_PATH` 指向真实 mp3 时才执行；本轮已指定 `build/release-deploy/test-mp3.mp3`，故 0 skipped（此前"10 通过 1 跳过"是缺样本，不代表 mp3 通过）。
@@ -80,7 +80,7 @@ mp3 用例只有在 `FG_MP3_PATH` 指向真实 mp3 时才执行；本轮已指�
 | `live-ui/*_1280x720.png`、`*_1366x768.png`、`*_1600x900.png` | 音乐页（空/导入/选中/播放/暂停/跨页/移除后/坏文件后）、设置页（改后/重启后）三尺寸截图 |
 | `live-ui/music_error_badfile_dialog.png` | 损坏文件的一次性错误提示 |
 | `live-ui/ui_evidence_full.log`、`ui_evidence_restart.log` | Live 断言逐条输出（含时长、进度、状态、持久化读回） |
-| `logs/d-verify-run.txt` | 独立验证 18 条逐条结果（真实 wav/mp3 解码、ffmpeg 输出） |
+| `logs/d-verify-run.txt` | 独立验证 19 条逐条结果（真实 wav/mp3 解码、ffmpeg 输出、写失败回滚） |
 | `logs/fg_tests_d-run.txt` | 主工程 D 测试 6 条结果 |
 | `logs/deploy-check.txt`、`deploy-smoke_dashboard_1280x720.png` | 部署脚本核对、Release 打包与去 Qt PATH 冒烟 |
 | `D_UI_live_blocked.png`、`D_UI_demo_mock.png`（2026-11-27） | **历史证据**：旧版 Live 阻塞与 Demo 拦截，不代表当前版本 |

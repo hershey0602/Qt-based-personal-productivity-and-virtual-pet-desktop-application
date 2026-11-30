@@ -30,6 +30,7 @@ private slots:
     void d_f01_removeCurrentWithNoValidReplacementStops();
     void d_f02_reselectSameTrackKeepsDuration();
     void d_f02_importWhilePlayingKeepsState();
+    void d_t08_saveFailureKeepsMemoryAndSignals();
     void d_t06_rebuildRestoresWithoutAutoplay();
     void d_t07_preferencesPersist();
     void d_t09_completionSoundSwitchAndDedup();
@@ -328,6 +329,42 @@ void DServiceVerify::d_f02_importWhilePlayingKeepsState()
     // 短样本可能在导入窗口内自然播完并循环回首，只要求仍在真实推进。
     QVERIFY2(waitForPosition(*controller, 100), "导入后播放器不再推进，界面会显示停止但仍在响或反之");
     QVERIFY(controller->stop().ok);
+}
+
+void DServiceVerify::d_t08_saveFailureKeepsMemoryAndSignals()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString blocker = temp.filePath(QStringLiteral("blocked"));
+    {
+        QFile file(blocker);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("x");
+    }
+    // 父级是普通文件，设置文件必然写不进去。
+    const QString settingsPath = blocker + QStringLiteral("/app.ini");
+    SettingsService settings(settingsPath);
+    const Preferences before = settings.preferences();
+    QSignalSpy spy(&settings, &ISettingsService::preferencesChanged);
+
+    Preferences changed = before;
+    changed.defaultFocusMinutes = 50;
+    changed.defaultRestMinutes = 10;
+    changed.completionSoundEnabled = false;
+    const OperationResult first = settings.savePreferences(changed);
+    QVERIFY2(!first.ok, "写失败却返回成功");
+    QVERIFY(!first.error.message.isEmpty());
+    QCOMPARE(spy.count(), 0);
+    const Preferences after = settings.preferences();
+    QCOMPARE(after.defaultFocusMinutes, before.defaultFocusMinutes);
+    QCOMPARE(after.defaultRestMinutes, before.defaultRestMinutes);
+    QCOMPARE(after.completionSoundEnabled, before.completionSoundEnabled);
+    QVERIFY(!QFileInfo::exists(settingsPath));
+
+    // 重复失败不能变成"部分成功"，也不能补发成功信号。
+    QVERIFY(!settings.savePreferences(changed).ok);
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(settings.preferences().defaultFocusMinutes, before.defaultFocusMinutes);
 }
 
 void DServiceVerify::d_t06_rebuildRestoresWithoutAutoplay()

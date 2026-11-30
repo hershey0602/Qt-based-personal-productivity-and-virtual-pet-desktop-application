@@ -17,6 +17,6 @@
 |---|---|---|
 | `ctest`（shell + d_services） | 2/2 passed | — |
 | `fg_tests_d` | 6 passed / 0 failed（4 业务槽） | `08_测试验收与交付清单/evidence/D/logs/fg_tests_d-run.txt` |
-| `d_service_verify`（独立工程，需 `FG_MP3_PATH`） | 18 passed / 0 failed / 0 skipped | `08_测试验收与交付清单/evidence/D/logs/d-verify-run.txt` |
+| `d_service_verify`（独立工程，需 `FG_MP3_PATH`） | 19 passed / 0 failed / 0 skipped（含 D-T08 写失败回滚） | `08_测试验收与交付清单/evidence/D/logs/d-verify-run.txt` |
 
 `FG_MP3_PATH` 未指向真实 mp3 时，mp3 用例会被跳过；此时不能记为"mp3 通过"。
