@@ -1,0 +1,14 @@
+Internal ctest changing into directory: S:/build-d-volume-ascii
+Test project S:/build-d-volume-ascii
+    Start 1: shell
+1/4 Test #1: shell ............................   Passed    3.09 sec
+    Start 2: d_services
+2/4 Test #2: d_services .......................   Passed    2.43 sec
+    Start 3: b_repository
+3/4 Test #3: b_repository .....................   Passed    0.60 sec
+    Start 4: b_focus_regression
+4/4 Test #4: b_focus_regression ...............   Passed    7.34 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =  13.49 sec

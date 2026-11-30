@@ -1,0 +1,27 @@
+********* Start testing of fg::DServiceVerify *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : fg::DServiceVerify::initTestCase()
+QINFO  : fg::DServiceVerify::d_t01_loadAndPlayWav() qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.5 LGPL version 2.1 or later
+PASS   : fg::DServiceVerify::d_t01_loadAndPlayWav()
+PASS   : fg::DServiceVerify::d_t02_pauseAndStop()
+QWARN  : fg::DServiceVerify::d_t03_previousNextWrap() qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Immediate exit requested
+PASS   : fg::DServiceVerify::d_t03_previousNextWrap()
+PASS   : fg::DServiceVerify::d_t04_seekAndVolume()
+QWARN  : fg::DServiceVerify::d_t05_badPathSingleError() qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: Invalid data found when processing input
+PASS   : fg::DServiceVerify::d_t05_badPathSingleError()
+PASS   : fg::DServiceVerify::d_f01_removeCurrentStops(playing)
+PASS   : fg::DServiceVerify::d_f01_removeCurrentStops(paused)
+PASS   : fg::DServiceVerify::d_f01_removeCurrentStops(stopped)
+PASS   : fg::DServiceVerify::d_f01_removeNonCurrentKeepsPlaying()
+PASS   : fg::DServiceVerify::d_f01_removeCurrentWithNoValidReplacementStops()
+PASS   : fg::DServiceVerify::d_f02_reselectSameTrackKeepsDuration()
+PASS   : fg::DServiceVerify::d_f02_importWhilePlayingKeepsState()
+PASS   : fg::DServiceVerify::d_t08_saveFailureKeepsMemoryAndSignals()
+PASS   : fg::DServiceVerify::d_t06_rebuildRestoresWithoutAutoplay()
+PASS   : fg::DServiceVerify::d_t07_preferencesPersist()
+PASS   : fg::DServiceVerify::d_t09_completionSoundSwitchAndDedup()
+SKIP   : fg::DServiceVerify::d_t01b_mp3Playback() 未提供 mp3 样本；请通过 FG_MP3_PATH 指定本机有权使用的样本
+S:/repo/Qt_UI_Starter/tests/d/verify/verify_services.cpp(442) : failure location
+PASS   : fg::DServiceVerify::cleanupTestCase()
+Totals: 18 passed, 0 failed, 1 skipped, 0 blacklisted, 5780ms
+********* Finished testing of fg::DServiceVerify *********

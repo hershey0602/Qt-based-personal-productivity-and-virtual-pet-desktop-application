@@ -67,14 +67,11 @@ MusicPage::MusicPage(AppServices& services, QWidget* parent)
         showResult(services_.music().seek(position));
     });
     auto* volume = qobject_cast<QSlider*>(component(QStringLiteral("music.volumeSlider")));
-    connect(volume, &QSlider::valueChanged, this, [this, volume](int value) {
-        if (!volume->isSliderDown()) {
-            return;
-        }
+    connect(volume, &QSlider::valueChanged, this, [this](int value) {
         const auto result = services_.music().setVolume(value);
         if (!result.ok) {
-            showResult(result);
             renderMusic(services_.music().snapshot());
+            showResult(result);
         }
     });
     refresh();
