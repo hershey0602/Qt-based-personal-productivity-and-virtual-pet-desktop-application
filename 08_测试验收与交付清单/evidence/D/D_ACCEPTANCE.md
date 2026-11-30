@@ -52,7 +52,7 @@
 | D-T09 | 部分 | 前次验证（25/50 与下一轮默认联动） | 依赖 SettingsService 与 B 的 FocusEngine；本轮未改写，未复跑 |
 | D-T10 | 部分 | `d_t09_completionSoundSwitchAndDedup`；Live 未联测 | 服务级：同 sessionId 去重、开关关闭不播；**自然完成→保存→播提示音的真实链路需 B 合并后联测** |
 | D-T11 | 部分 | 本文档第五节 | 全组清单已建，A/B/C 结果按各自证据登记；跨角色用例待联测 |
-| D-T12 | 未执行（异机） | `Qt_UI_Starter/deployment/deploy.ps1`；`evidence/D/logs/deploy-check.txt` | 无第二台未装 Qt 的电脑；已完成脚本核对与 Release 打包，异机项登记待执行 |
+| D-T12 | 未执行（异机） | `Qt_UI_Starter/deployment/deploy.ps1`；`logs/deploy-check.txt`；`deploy-smoke_dashboard_1280x720.png` | 无第二台未装 Qt 的电脑；已完成脚本核对、Release 打包，并在**去掉 PATH 中所有 Qt/MinGW 目录**的本机上冒烟通过（exit 0、界面可出图、Live 数据库初始化成功、FFmpeg 音频后端加载）。本机冒烟不等于异机通过，异机项登记待执行 |
 
 ## 五、全组验收清单（D-T11）
 
