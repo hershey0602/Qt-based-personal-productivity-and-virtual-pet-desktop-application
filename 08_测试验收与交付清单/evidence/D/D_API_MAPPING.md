@@ -22,10 +22,10 @@
 
 | 方法 | 说明 |
 |---|---|
-| `OperationResult loadPlaylist()` | 从设置恢复歌单，不自动播放 |
+| `OperationResult loadPlaylist()` | 从设置恢复歌单，不自动播放；播放中调用时保留当前曲目、播放态与进度（D-F02-2） |
 | `MusicSnapshot snapshot() const` | 当前曲目、索引、播放态、进度、时长、音量、seekable |
-| `OperationResult importFiles(const QStringList&)` | 导入绝对路径，去重合并 |
-| `OperationResult select(int index)` | 选中，不自播 |
+| `OperationResult importFiles(const QStringList&)` | 导入绝对路径，去重合并；不打断正在播放的曲目 |
+| `OperationResult select(int index)` | 选中，不自播；选中**同一曲目**时保留已加载的时长与 seekable（D-F02-1） |
 | `OperationResult playPause()` | 播放/暂停切换 |
 | `OperationResult stop()` | 停止并归零 |
 | `OperationResult previous()` / `next()` | 两端循环 |

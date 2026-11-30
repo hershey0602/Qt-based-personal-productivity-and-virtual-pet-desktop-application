@@ -1,60 +1,93 @@
 # D 验收记录（D-T01 ～ D-T12）
 
-验收日期：2026-11-27
-范围说明：UI 级验收依赖 A 的 Live 装配（`--live` 当前返回 NotImplemented），因此本轮证据以**服务级真实运行**为主：真实 `QMediaPlayer` 播放真实 wav、真实 `QSettings` 读写临时 ini。凡未覆盖的项一律写“未执行/部分”，不以上述结果冒充 Live。
+验收日期：2026-11-30　分支：`feature/D-music-settings`
 
-## 环境
+基线：`origin/main` 已合入（A 的 PR #5，`6494456`）；本次修复提交 `0771535`（含 D-F02 两个缺陷修复），文档提交见 PR #2 最新 HEAD。
+
+## 一、结论速览
+
+| 项 | 结果 |
+|---|---|
+| D-F01 移除当前曲保持停止 | 已修复，服务级 5 条矩阵 + Live 实测通过 |
+| D-F02 Live 界面与异常验收 | 已执行；过程中发现并修复 2 个新缺陷（见下） |
+| D-F03 证据与登记 | 已提交三尺寸截图、日志、测试统计 |
+| 共同验收（D-T08/T09/T10 自然完成链路） | 依赖 B 合并，保持"待联测" |
+| D-T12 异机部署 | 无第二台电脑，登记待执行；脚本核对与 Release 打包已完成 |
+
+## 二、Live 不可用的真实原因（重要）
+
+`origin/main` 上 `Qt_UI_Starter/src/services/Repository.cpp` 仍是占位实现（`open()` 返回 `NotImplemented`），Live 装配在 `AppComposition::initialize()` 第一步就失败，`FocusGarden.exe --live` 直接返回 1，界面无法打开。
+
+按任务书第五节，在**仓库外**建立组合检查副本用于 Live 验收，未把任何他人源码提交进 D 分支：
 
 | 项 | 值 |
 |---|---|
-| 编译器 | `g++.exe (x86_64-posix-seh-rev1, Built by MinGW-Builds project) 13.1.0` |
-| CMake | 3.30（`C:\Qt\Tools\CMake_64\bin\cmake.exe`） |
-| Qt | 6.11.2 mingw_64 |
-| 生成器 | MinGW Makefiles |
-| 分支 | `feature/D-music-settings` |
-| 提交 SHA | `6115291`（feat(D): 实现音乐播放、设置持久化与完成音效） |
+| 副本路径 | `D:\qt_project\_fg_live_verify`（仓库外，不提交） |
+| 组成 | 最新 main（`6494456`）+ 当前 D 修复（`0771535`）+ B 最新提交（`ce0d975`） |
+| 叠加方式 | 仅叠加 B 的 16 个受影响文件，其余保持 D/main 原状 |
+| Live 结果 | 初始化成功，`app.ini`、`focusgarden.sqlite` 在应用数据目录生成 |
+| 采集程序 | 副本内 `src/d_ui_evidence.cpp`（仅副本存在，未提交），驱动真实 `MainWindow`/`MusicPage`/`SettingsPage` 并按真实信号刷新 |
 
-## 逐项结果
+## 三、D-F02 新发现的缺陷（已修复）
+
+| 编号 | 现象（Live 实测） | 根因 | 修复 |
+|---|---|---|---|
+| D-F02-1 | 单击选中某曲后再双击播放同一曲，时长变 0、进度条永久禁用、`seek()` 返回 NotSeekable | `selectInternal()` 每次换选都把 `durationMs/seekable` 清 0；同一路径重复 `setSource` 不再触发 `durationChanged`，快照永不恢复 | 记录 `loadedPath_`，仅在真正换源时清空时长；同源选择只做 stop + 归零 |
+| D-F02-2 | 播放中导入新音乐，界面被重置为"停止/未选中"，但播放器仍在响 | `importFiles()` → `loadPlaylist()` 直接 `snapshot_ = MusicSnapshot{}` | `loadPlaylist()` 保留当前曲目、播放态、进度与时长；当前曲目已被移出清单时才停播 |
+
+回归用例（`tests/d/verify/verify_services.cpp`）：`d_f02_reselectSameTrackKeepsDuration`、`d_f02_importWhilePlayingKeepsState`。
+
+## 四、逐项结果
 
 | 编号 | 结果 | 证据 | 说明 |
 |---|---|---|---|
-| D-T01 | **通过（服务级）** | `logs/d-verify-run.txt` → `d_t01_loadAndPlayWav`、`d_t01b_mp3Playback` | wav 与 mp3 分别实测：加载后 `select` 再 `playPause` 进入 Playing，position 推进，duration>0；导入后不自播 |
-| D-T02 | **部分** | `d_t02_pauseAndStop` | 暂停冻结、停止归零已通过；**跨任务/宠物页回来继续播未执行**（依赖 A 的页面导航与 Live 装配） |
-| D-T03 | **通过（服务级）** | `d_t03_previousNextWrap` | 末曲 next 回首曲、首曲 previous 到末曲 |
-| D-T04 | **部分** | `d_t04_seekAndVolume` | seek 到中点误差<150ms、音量 0/100 生效；**不可 seek 媒体的错误返回未单独覆盖** |
-| D-T05 | **部分** | `d_t05_badPathSingleError` | 坏文件只报一条错误且不崩（1 次）；**移除当前项/非当前项、播放中移动或删除磁盘文件未覆盖** |
-| D-T06 | **通过（服务级）** | `d_t06_rebuildRestoresWithoutAutoplay` | 重建实例后歌单与音量恢复，state=Stopped，currentIndex 为空 |
-| D-T07 | **通过（服务级）** | `d_t07_preferencesPersist` | 25→50、5→10、关音效写盘后读回一致；**设置页即时显示一致未执行** |
-| D-T08 | **未执行** | — | 依赖 B 的 FocusEngine 长跑后 prepareNextRound |
-| D-T09 | **部分** | `d_t09_completionSoundSwitchAndDedup` | 同 sessionId 不重复播放、开关关闭不播；**注入设置写入失败回旧值未覆盖** |
-| D-T10 | **未执行** | UI 截图 `D_UI_settings_default.png`（仅证明页面可打开） | 需要在 Live 装配下核对“只有三项可改”并与服务一致 |
-| D-T11 | **未执行** | — | 日 5 全组功能清单 |
-| D-T12 | **未执行** | — | 需另一台未装 Qt 的 Windows 电脑 |
+| D-T01 | **通过（Live + 服务级）** | `live-ui/music_imported_*`、`music_selected_*`、`music_playing_*`；`ui_evidence_full.log` 的 `T01_IMPORT/T01_SELECT_NO_AUTOPLAY/T01_DOUBLE_CLICK_PLAY` | 导入 wav+mp3 后 `state=Stopped position=0 current=none`（不自播）；单击只选中不播；双击进入 Playing，位置持续推进，duration=60000 |
+| D-T02 | **通过（Live + 服务级）** | `live-ui/music_paused_*`、`music_after_cross_page_*`；`T02_PAUSE(frozen=1 delta=0)`、`T02_RESUME(advanced=1)`、`T02_CROSS_PAGE(continued=1, index 不变, 32136→35015ms)`；`d_t02_pauseAndStop` | 暂停冻结、继续推进、停止归零；跨任务/宠物/统计/设置再回音乐页，同一播放器、原曲与进度连续 |
+| D-T03 | 通过（服务级）+ Live 按钮未单点 | `d_t03_previousNextWrap`；`live-ui/music_playing_*` 可见上一首/下一首按钮 | 末曲 next 回首曲、首曲 previous 到末曲；Live 下未逐个点击按钮，按服务级结论登记 |
+| D-T04 | **通过（Live，含一处缺口）** | `ui_evidence_full.log` 的 `T04_SEEK target=30000 position=30743`、`T04_VOLUME_0/100`；`live-ui/music_seek_mid_1366x768.png`、`music_volume_0_1366x768.png`；`d_t04_seekAndVolume` | 真实 wav 拖动到 30s 生效；音量 0/100 真实改变；不可 seek 媒体的 UI 禁用在 D-F02-1 修复后随 `seekable` 正确联动，但"构造一个真实不可 seek 媒体"未单独覆盖 |
+| D-T05 | **通过（Live + 服务级）** | `live-ui/music_removed_stopped_*`、`music_error_badfile_dialog.png`、`music_after_badfile_*`；`F01_REMOVE_CURRENT(state=0 position=0)`、`F01_REMOVE_AFTER_900MS(state=0)`；`d_f01_*` 5 条 | 播放中移除当前曲：立即停止、位置归零、选中相邻项但不续播，900ms 观察期后未回到 Playing；损坏 mp3 播放时只弹一次"音频文件不可用"，观察期无错误风暴、无崩溃。播放前/播放中移动或删除磁盘文件的独立用例仍缺 |
+| D-T06 | **通过（Live）** | `ui_evidence_restart.log`：`RESTART_MUSIC tracks=2 current=none state=0 volume=100 position=0`；`live-ui/music_after_restart_*`；`d_t06_rebuildRestoresWithoutAutoplay` | 重启后歌单与音量 100 恢复，未自动播放；数据仅在应用数据目录，仓库不含歌曲 |
+| D-T07 | **通过（Live）** | `T07_SETTINGS_SAVED focus=50 rest=10 sound=0`、`T07_SETTINGS_AFTER_PAGE_SWITCH`、`RESTART_PREFS focus=50 rest=10 sound=0`；`live-ui/settings_changed_*`、`settings_after_restart_*` | 三项改动即保存、无保存按钮；切页与重启值一致；页面渲染用 `QSignalBlocker` 不反向写配置 |
+| D-T08 | 部分 | 前次验证（`SettingsService::persist` 失败分支）+ 本次未改 SettingsService | 写失败回滚逻辑未改动；本轮未重新注入写失败，登记为"未复跑" |
+| D-T09 | 部分 | 前次验证（25/50 与下一轮默认联动） | 依赖 SettingsService 与 B 的 FocusEngine；本轮未改写，未复跑 |
+| D-T10 | 部分 | `d_t09_completionSoundSwitchAndDedup`；Live 未联测 | 服务级：同 sessionId 去重、开关关闭不播；**自然完成→保存→播提示音的真实链路需 B 合并后联测** |
+| D-T11 | 部分 | 本文档第五节 | 全组清单已建，A/B/C 结果按各自证据登记；跨角色用例待联测 |
+| D-T12 | 未执行（异机） | `Qt_UI_Starter/deployment/deploy.ps1`；`evidence/D/logs/deploy-check.txt` | 无第二台未装 Qt 的电脑；已完成脚本核对与 Release 打包，异机项登记待执行 |
 
-汇总：通过 5 项（D-T01/03/06/07 服务级 + 构建链），部分 4 项（D-T02/04/05/09），未执行 4 项（D-T08/10/11/12）。
+## 五、全组验收清单（D-T11）
 
-## 构建与测试
+| 需求/用例 | 真实结果 | 证据 | 负责人 | 修复 SHA | 复测状态 |
+|---|---|---|---|---|---|
+| 公共框架/页面导航/外观 | 通过 | `evidence/A/2026-11-29` | A | — | 已回归 |
+| Live 装配与 MinGW 导出 | 通过（`fg_ui` 导出、Live 生命周期） | `evidence/A`、本次组合副本初始化成功 | A | `de2e617` | 已回归 |
+| D 音乐播放/暂停/上下曲/音量/移除 | 通过 | 本文档 D-T01～T05 | D | `0771535` | 已回归 |
+| D 设置即时保存与校验 | 通过 | D-T07 | D | `6115291`/`0771535` | 已回归 |
+| D 完成音效开关与去重 | 通过（服务级） | `d_t09_completionSoundSwitchAndDedup` | D | `6115291` | 服务级已回归 |
+| B SQLite 持久化/任务/专注/统计 | **未合并到 main** | `origin/codex/b-task-completion`（`ce0d975`） | B | `ce0d975` | 待 B 提交 PR 并合并 |
+| B 自然完成→保存→奖励唯一流水 | 未联测 | — | B | — | 待联测 |
+| C 宠物成长/喂养/等级 | 未联测 | `origin/feature/c-pet-reward-growth` 未合并 | C | — | 待联测 |
+| 跨角色：总览/宠物/统计联动、跨页音乐、设置下一轮、重启 | 部分（跨页音乐已过） | `T02_CROSS_PAGE`、`RESTART_*` | B/C/D | — | 待 B/C 合并后复测 |
+| 异机启动/图片/数据库/音频 | 未执行 | — | D | — | 待第二台电脑 |
 
-| 步骤 | 命令要点 | 退出码 | 日志 |
-|---|---|---|---|
-| 首次配置（失败留证） | 未指定编译器，CMake 未自动发现 GCC | 1 | `logs/d-verify-configure.log` |
-| 补充编译器后配置 | `-DCMAKE_CXX_COMPILER=.../g++.exe` | 0 | `logs/d-verify-configure-with-g++.log` |
-| 构建（历史失败） | 源码清单包含他人页面/服务，链接期 19 个未定义符号 | 2 | `logs/d-verify-build.log` |
-| 构建（成功） | 仅编 D 三个服务 + `ServicePorts.h`(moc) + `resources.qrc` | 0 | `logs/d-verify-build-success.log` |
-| 运行测试 | `d_service_verify.exe -o <txt>,txt` | 0 | `logs/d-verify-run.txt`、`logs/d-verify-run-stderr.log` |
+## 六、构建与测试统计
 
-测试汇总：`Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 3115ms`（含 wav 与 mp3 各一条真实播放用例；耗时说明真实解码与播放，非空跑）。
+| 套件 | 命令要点 | 退出码 | 结果 | 日志 |
+|---|---|---|---|---|
+| 主工程构建 | `cmake --build build/post-merge` | 0 | 成功 | — |
+| CTest | `ctest --output-on-failure` | 0 | **2/2 passed**（shell、d_services） | — |
+| `fg_tests_d` | `fg_tests_d.exe -o ...` | 0 | **6 passed / 0 failed**（4 个 D 业务槽 + init/cleanup） | `logs/fg_tests_d-run.txt` |
+| 独立验证工程 | `d_service_verify.exe -o ...`（`FG_MP3_PATH` 指定 mp3 样本） | 0 | **18 passed / 0 failed / 0 skipped**，7407ms | `logs/d-verify-run.txt` |
+| Live 组合副本 | `d_ui_evidence.exe <dir> full` / `restart` | 0 / 0 | 初始化成功，界面断言全部符合 | `live-ui/ui_evidence_full.log`、`ui_evidence_restart.log` |
 
-格式覆盖：`.wav`、`.mp3` 实测通过；`.flac`、`.m4a`、超长文件、无音频设备场景未覆盖（见 `D_KNOWN_ISSUES.md` 第 9 条）。
+mp3 用例只有在 `FG_MP3_PATH` 指向真实 mp3 时才执行；本轮已指定 `build/release-deploy/test-mp3.mp3`，故 0 skipped（此前"10 通过 1 跳过"是缺样本，不代表 mp3 通过）。
 
-## 运行证据
+## 七、证据文件
 
-| 文件 | 内容 |
+| 文件/目录 | 内容 |
 |---|---|
-| `D_UI_live_blocked.png` | `FocusGarden.exe --live` 弹“当前为第1天公共框架，请以演示模式运行” |
-| `D_UI_demo_mock.png` | Demo 模式点“添加本地音乐”弹“演示模式：此业务由对应成员接入”，歌单为空 |
-| `D_UI_settings_default.png` | 设置页默认值（25/50、5/10） |
-| `logs/d-verify-run.txt` | 10 条用例逐条 PASS |
-| `logs/d-verify-run-stderr.log` | ffmpeg 解码 wav 的实际输出（22050 Hz, pcm_s16le） |
-
-缺口：缺 1280/1600/1920 三种窗口尺寸的页面截图；缺另一台电脑的运行证据。
+| `live-ui/*_1280x720.png`、`*_1366x768.png`、`*_1600x900.png` | 音乐页（空/导入/选中/播放/暂停/跨页/移除后/坏文件后）、设置页（改后/重启后）三尺寸截图 |
+| `live-ui/music_error_badfile_dialog.png` | 损坏文件的一次性错误提示 |
+| `live-ui/ui_evidence_full.log`、`ui_evidence_restart.log` | Live 断言逐条输出（含时长、进度、状态、持久化读回） |
+| `logs/d-verify-run.txt` | 独立验证 18 条逐条结果（真实 wav/mp3 解码、ffmpeg 输出） |
+| `logs/fg_tests_d-run.txt` | 主工程 D 测试 6 条结果 |
+| `D_UI_live_blocked.png`、`D_UI_demo_mock.png`（2026-11-27） | **历史证据**：旧版 Live 阻塞与 Demo 拦截，不代表当前版本 |

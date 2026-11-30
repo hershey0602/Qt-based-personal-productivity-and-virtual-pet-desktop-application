@@ -1,20 +1,23 @@
 # D 已知问题
 
-记录时间：2026-11-27　分支：`feature/D-music-settings`
+更新：2026-11-30　分支：`feature/D-music-settings`　基线：main `6494456` + D `0771535`
 
-| # | 问题 | 重现步骤 | 影响 | 原因 / 待查 | 负责人 | 状态 |
+| # | 问题 | 重现步骤 | 影响 | 原因 / 处置 | 负责人 | 状态 |
 |---|---|---|---|---|---|---|
-| 1 | 基线为 Demo(Mock) 装配，D 的实现未被实例化 | 运行 `FocusGarden.exe`，进音乐页点“添加本地音乐”，选任意 wav | 所有 UI 级验收无法进行，D-T02/05/07/10 只能停留在服务级 | `main.cpp` 默认 `ModelMode::Demo`，`AppServices` 注入 `MockPorts` | A | 待 A 接入 |
-| 2 | `--live` 通道不可用 | 运行 `FocusGarden.exe --live` | 弹“当前为第1天公共框架，请以演示模式运行”，Live 路径完全不可达 | `AppComposition.cpp:7` Live 分支写死返回 `NotImplemented` | A | 待 A 实现 |
-| 3 | `tests/d` 未登记进根构建 | 直接 `cmake -S Qt_UI_Starter -B build`，`fg_tests` 不含 D 用例 | D 用例不进主 CI，只能靠独立工程手工跑 | 根 `CMakeLists.txt` 归 A；登记说明见 `Qt_UI_Starter/tests/d/BUILD_REGISTRATION_CHANGE.md` | A | 待 A 登记 |
-| 4 | 仓库根缺 `.gitignore` | `git status` 可见 `build/` 下 460+ 个未跟踪文件 | 误用 `git add .` 会把构建产物提交进历史 | 仓库级配置缺失，且不在任何人的归属清单内 | A（建议） | 待处理 |
-| 5 | MinGW 编译器在缺少 PATH 时静默失败 | 不设置 PATH，直接调用 `g++.exe -c x.cpp` | `cc1plus.exe` 返回 `0xC0000135`（DLL 缺失），g++ 退出 1 且**无任何错误输出**，极易误判为代码错误 | `cc1plus` 依赖 `C:\Qt\Tools\mingw1310_64\bin` 下的运行库；需把该目录加入 PATH | D（已在验证脚本中处理） | 已规避 |
-| 6 | CMake 生成器参数含空格易被拆开 | `cmake -S ... -B ... -G MinGW Makefiles` 未加引号 | 报 `Ignoring extra path from command line: "Makefiles"`，配置退出码 1 | 参数需作为单个 token 传入（`-G "MinGW Makefiles"`） | D（已在文档中固化） | 已规避 |
-| 7 | 验证工程曾误纳入他人源码导致链接失败 | 源清单含 `MusicPage/Components/AppServices/CompletionCoordinator` | 链接期 19 个未定义符号（`IPetService`、`IFocusEngine`、`ISettingsService` 的 `qt_metacast/qt_metacall`） | 这些类依赖别的成员实现与 moc 产物；服务级验证只需 D 的三个服务 + `ServicePorts.h` | D | 已修复 |
-| 8 | 证据缺口：窗口尺寸截图与跨机运行 | 查看 `evidence/D/` | 交付清单“三尺寸截图”“另一台电脑运行”未满足 | 需人工在不同窗口尺寸下截图；需另一台未装 Qt 的机器 | D | 未完成 |
-| 9 | 音频格式与边界场景覆盖不全 | 导入 `.flac` / `.m4a` / 超长文件，或拔掉所有音频输出设备后播放 | 可能在这些场景下出现解码失败、进度异常或无提示 | 当前自动化只覆盖 `.wav` 与 `.mp3`；其余格式依赖 FFmpeg 后端，未单独验证 | D | 未覆盖（已在验收记录中声明） |
+| 1 | `origin/main` 的 `Repository` 仍是占位实现 | `FocusGarden.exe --live` | Live 初始化失败（exit 1），界面打不开；所有 Live 级验收无法在主线上执行 | `src/services/Repository.cpp` 全部方法返回 `NotImplemented`；B 的实现只在 `origin/codex/b-task-completion`（`ce0d975`） | B | 待 B 提 PR 并合并 |
+| 2 | Live 验收只能在仓库外组合副本完成 | 需要 Live 证据时 | 证据的基线是"main+D+B"的组合副本，不是单一 main | 按任务书第五节在 `D:\qt_project\_fg_live_verify` 组合；未提交他人源码，仅提交截图与日志 | D | 已按规程执行，待 B 合并后重跑 |
+| 3 | D-F02-1：同一曲目再次选中丢失时长 | 单击选中某曲→双击播放同一曲 | 进度条永久禁用、拖动无响应（`seek` 返回 NotSeekable） | 已修复：`selectInternal` 仅换源时清空时长，同源选择保留 duration/seekable | D | 已修复（`0771535`），Live 复测 `duration=60000` |
+| 4 | D-F02-2：播放中导入音乐被重置为停止 | 播放中点击"添加本地音乐"导入新文件 | 界面显示停止/未选中，但播放器仍在播，状态与声音不一致 | 已修复：`loadPlaylist` 保留当前曲目、播放态与进度 | D | 已修复（`0771535`），服务级回归通过 |
+| 5 | MinGW 编译器缺少 PATH 时静默失败 | 不设置 PATH 直接调用 `g++.exe` | `cc1plus` 返回 `0xC0000135`，无任何错误输出，易误判为代码错误 | 需把 `C:\Qt\Tools\mingw1310_64\bin` 加入 PATH | D | 已规避（构建命令固定带 PATH） |
+| 6 | CMake 生成器参数含空格易被拆开 | `-G MinGW Makefiles` 未加引号 | 配置退出 1，报多余路径 | 必须整体作为一个参数传入 | D | 已规避 |
+| 7 | 音频格式与边界场景覆盖不全 | 导入 `.flac`/`.m4a`/超长文件；播放前或播放中移动/删除磁盘文件；无音频输出设备 | 可能解码失败、进度异常或无提示 | 自动化只覆盖 `.wav`/`.mp3`；损坏文件已覆盖（单次提示）；上述场景未单独验证 | D | 未覆盖（验收记录已声明） |
+| 8 | 不可 seek 媒体的 UI 禁用未用真实样本验证 | 播放一个天然不可 seek 的媒体 | 无法证明"禁用 + 合理错误"在真实媒体上成立 | `seekable` 联动逻辑已随 D-F02-1 修复正确；但缺少真实不可 seek 样本 | D | 部分覆盖 |
+| 9 | D-T08/D-T09/D-T10 未本轮复跑 | — | 设置写失败回滚、下一轮默认联动、自然完成播放提示音无本轮数据 | 本轮未改 SettingsService/CompletionSound；依赖 B 的 FocusEngine 合并后可一次联测 | D/B | 待联测 |
+| 10 | 异机部署未执行 | — | 交付清单"另一台未装 Qt 的电脑运行"未满足 | 无第二台机器；已完成 `deploy.ps1` 核对（Kit 路径、Qt6Sql、qsqlite 驱动、windeployqt 两次依赖扫描）与 Release 打包 | D | 待执行（已登记） |
+| 11 | B/C 分支落后 main 且未合并 | `git rev-list` 对比 | 组合副本里 B 源码未含 A 的 MinGW 导出修复，合并时可能需人工处理 | 本副本实测可编译运行；正式合并由 B/C 自行 rebase | B/C | 待处理 |
 
 ## 备注
 
-- 问题 1、2 是同一根因的两个面：装配层没有切到真实实现。A 完成后需重跑 `D_ACCEPTANCE.md` 中全部“未执行/部分”项。
-- 问题 5 的失败形态具有强误导性（无声退出），后续任何人本地构建 D 验证工程前都应先确认 PATH。
+- 问题 1 是当前最大的外部阻塞：B 合并后应删除本文件的第 1、2 条，并把 `D_ACCEPTANCE.md` 中"Live 组合副本"改为"main 实测"。
+- 问题 3、4 是本次 Live 验收暴露的真实缺陷，均已带回归用例；不要在没有 `d_f02_*` 两条用例的情况下关闭。
+- 历史截图 `D_UI_live_blocked.png`、`D_UI_demo_mock.png`（2026-11-27）只作历史留档，不能当作当前 Live 证据。
