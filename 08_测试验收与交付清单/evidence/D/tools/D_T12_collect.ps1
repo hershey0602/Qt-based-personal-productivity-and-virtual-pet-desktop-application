@@ -8,12 +8,22 @@
 # Nothing is uploaded anywhere; everything stays in the output folder.
 
 param(
-    [string]$AppDir = ".",
+    [string]$AppDir = "",
     [string]$OutDir = "",
-    [switch]$SkipManual
+    [switch]$SkipManual,
+    [switch]$NoPause
 )
 
 $ErrorActionPreference = "Stop"
+
+# 任何终止性错误都不要让窗口一闪而过
+trap {
+    Write-Host ""
+    Write-Host "[ERROR] " + $_.Exception.Message
+    Write-Host "        " + $_.InvocationInfo.PositionMessage
+    if (-not $NoPause) { Read-Host "Press Enter to close" }
+    exit 1
+}
 
 function Write-Utf8($path, $text) {
     $dir = Split-Path -Parent $path
@@ -25,13 +35,34 @@ function Add-Log($path, $text) {
 }
 
 # ---------- 0. resolve paths ----------
-$AppDir = (Resolve-Path $AppDir).Path
-$exe = Join-Path $AppDir "FocusGarden.exe"
-if (-not (Test-Path $exe)) {
-    Write-Host "[FAIL] FocusGarden.exe not found in $AppDir"
-    Write-Host "       Run this script from the deploy-output folder, or pass -AppDir <folder>."
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$candidates = @()
+if ($AppDir -ne "") {
+    $candidates += $AppDir
+} else {
+    # 右键“使用 PowerShell 运行”时工作目录不一定是脚本目录，这里逐一尝试
+    $candidates += $scriptDir
+    $candidates += (Get-Location).Path
+    $parent = Split-Path -Parent $scriptDir
+    if ($parent) { $candidates += $parent }
+}
+$found = $null
+foreach ($c in $candidates) {
+    if ($c -and (Test-Path (Join-Path $c "FocusGarden.exe"))) { $found = (Resolve-Path $c).Path; break }
+}
+if (-not $found) {
+    Write-Host "[FAIL] FocusGarden.exe not found."
+    Write-Host "       Tried: " + (($candidates | Where-Object { $_ }) -join " | ")
+    Write-Host ""
+    Write-Host "       Fix: copy this script INTO the deploy-output folder"
+    Write-Host "            (the one that contains FocusGarden.exe), then run it again."
+    Write-Host "       Or run:"
+    Write-Host "            powershell -ExecutionPolicy Bypass -File `"$($MyInvocation.MyCommand.Path)`" -AppDir `"D:\FocusGarden`""
+    if (-not $NoPause) { Read-Host "Press Enter to close" }
     exit 1
 }
+$AppDir = $found
+$exe = Join-Path $AppDir "FocusGarden.exe"
 if ($OutDir -eq "") {
     $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
     $OutDir = Join-Path (Split-Path -Parent $AppDir) ("D_T12_" + $env:COMPUTERNAME + "_" + $stamp)
@@ -282,3 +313,4 @@ Write-Host ""
 Write-Host "Send back BOTH: the folder $OutDir (or the zip)."
 Write-Host "Do not edit anything inside; screenshots and logs are the evidence."
 Start-Process explorer.exe $OutDir
+if (-not $NoPause) { Read-Host "All done. Press Enter to close this window" }
