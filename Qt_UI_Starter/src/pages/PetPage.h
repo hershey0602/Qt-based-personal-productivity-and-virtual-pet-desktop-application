@@ -19,5 +19,4 @@ private:
  int artLevel_=1;
  QString feedback_;
  bool feeding_=false;
- bool maxLevel_=false;                           // 满级后禁用喂食，脚注改说明
 }; }

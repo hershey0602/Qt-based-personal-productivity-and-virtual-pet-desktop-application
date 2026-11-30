@@ -160,7 +160,9 @@ Result<SettlementReceipt> FakeRepository::creditRewardAtomically(const RewardCre
 
 Result<FeedReceipt> FakeRepository::feedPetAtomically(const FeedCommand& command)
 {
- // BEGIN IMMEDIATE 后先按 operation_id 查重：同一操作重试不再扣钱
+ // BEGIN IMMEDIATE 后先按 operation_id 查重：同一操作重试不再扣钱。
+ // DATABASE_CONTRACT：命中时返回“原事件回执”且 newlyApplied=false——
+ // 金额/经验/心情增量都取原流水记录的真实前后值，不是 0，也不代表这次又扣了一遍。
  for(const auto& row:disk_.ledger){
   if(row.operationId!=command.operationId)continue;
   if(row.reason!=QStringLiteral("feed"))
@@ -169,8 +171,8 @@ Result<FeedReceipt> FakeRepository::feedPetAtomically(const FeedCommand& command
   replay.operationId=command.operationId;
   replay.newlyApplied=false;
   replay.coinsSpent=-row.delta;
-  replay.expAdded=0;
-  replay.moodAdded=0;
+  replay.expAdded=row.expAfter-row.expBefore;
+  replay.moodAdded=row.moodAfter-row.moodBefore;
   replay.levelBefore=levelOf(row.expBefore);
   replay.levelAfter=levelOf(row.expAfter);
   replay.pet=petValue();

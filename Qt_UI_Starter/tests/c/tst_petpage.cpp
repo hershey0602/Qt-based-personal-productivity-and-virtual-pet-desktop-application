@@ -19,7 +19,7 @@ private slots:
  void feed_updatesLabelsAndFootnote();
  void feed_insufficientKeepsEverything();
  void levelUp_switchesArtAndKeepsProgress();
- void maxLevel_hidesProgressAndShowsMaxed();
+ void maxLevel_hidesProgressAndKeepsFeeding();
 private:
  struct Harness {
   FakeRepository repo;
@@ -183,7 +183,7 @@ void TestPetPage::levelUp_switchesArtAndKeepsProgress()
  QVERIFY(artAfter!=artBefore);  // 换成了 Lv.2 素材
 }
 
-void TestPetPage::maxLevel_hidesProgressAndShowsMaxed()
+void TestPetPage::maxLevel_hidesProgressAndKeepsFeeding()
 {
  Harness h;
  fund(h.repo);
@@ -199,26 +199,32 @@ void TestPetPage::maxLevel_hidesProgressAndShowsMaxed()
  for(auto* label:h.page->findChildren<QLabel*>())
   QVERIFY2(!label->text().contains(QStringLiteral("Lv.4")),qPrintable(label->text()));
 
- // 满级不再喂食：按钮置灰、文案改「已满级」、脚注说明；点也点不动，金币不动
+ // C05：满级仍可喂食——按钮不禁用、文案仍是正常扣费、脚注不写“不用再喂”
  h.page->show();
  QVERIFY(QTest::qWaitForWindowExposed(h.page.get()));
  auto* button=qobject_cast<QPushButton*>(h.page->component("pet.feedButton"));
  QVERIFY(button);
- QVERIFY(!button->isEnabled());
- QCOMPARE(button->text(),QStringLiteral("已满级"));
- QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("布丁已满级，不需要再喂食了。"));
+ QVERIFY2(button->isEnabled(),"Lv.3 must still be able to feed");
+ QCOMPARE(button->text(),QStringLiteral("喂食（-15 金币）"));
+ QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("专注获得金币，喂食帮助布丁成长。"));
 
- QTest::mouseClick(button,Qt::LeftButton);         // 禁用按钮，点击不应产生任何写请求
- QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("20 金币"));
- QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("150 EXP"));
+ QTest::mouseClick(button,Qt::LeftButton);
+ // 20 币 - 15 = 5；150 + 10 = 160 EXP；心情 70 + 15 = 85；等级仍 Lv.3
+ QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("5 金币"));
+ QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("160 EXP"));
+ QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 85 / 100"));
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.3"));
- QCOMPARE(h.repo.ledgerRows(),1);
+ QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("已满级"));
+ QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("-15 金币，+10 EXP，心情 +15"));
+ QVERIFY(button->isEnabled());                      // 处理结束恢复可点
+ QCOMPARE(h.repo.ledgerRows(),2);                   // 奖励行 + 一条 -15 喂食行
+ QCOMPARE(h.repo.ledgerCoins(),Coins(5));
 
- // 绕过 UI 直接调服务也会被拒绝（页面置灰只是第一道闸）
- const auto rejected=h.services.feedPet();
- QVERIFY(!rejected.ok);
- QVERIFY(rejected.error.message.contains(QStringLiteral("满级")));
- QCOMPARE(h.repo.ledgerCoins(),Coins(20));
+ // 再过一次服务：余额只剩 5，走正常的“金币不足”提示，与满级无关
+ const auto again=h.services.feedPet();
+ QVERIFY(!again.ok);
+ QCOMPARE(int(again.error.code),int(AppErrorCode::InsufficientCoins));
+ QCOMPARE(h.repo.ledgerCoins(),Coins(5));
 }
 
 QTEST_MAIN(TestPetPage)

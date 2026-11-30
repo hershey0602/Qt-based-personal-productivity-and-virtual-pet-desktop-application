@@ -1,98 +1,69 @@
-# C 验收记录（C-T01 ~ C-T09）
+# C 部分验收记录（2026-11-30）
 
-环境：Windows 11 + Qt 6.11.2 (mingw_64) + MinGW GCC 13.1.0 + CMake 3.30.5 + Ninja，Debug 构建。
+基线 `main @ 136a69e8`；分支 `feature/c-pet-reward-growth`。
+环境与工具链见 `logs/environment.txt`；复现命令见 `复现命令.md`。
 
-两套数据分开记，不混：
+## 1 构建与测试总览
 
-- **替身**：内存测试替身 `FakeRepository`（唯一索引式幂等、事务回滚、`Disk` 快照模拟重启），验证服务侧的调用顺序与规则。
-- **真实库**：接入 `IRepository` 的 SQLite 实现后跑同一组用例，验证持久化、约束与幂等。
+| 步骤 | 命令 | 退出码 | 结果 |
+|---|---|---|---|
+| 配置 | `cmake -S Qt_UI_Starter -B build_verify -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64` | 0 | `Configuring done` / `Generating done` |
+| 构建 | `cmake --build build_verify -j 1` | 0 | 81/81 步全部完成，`libfg_ui.dll` / `FocusGarden.exe` / 全部测试目标链接通过 |
+| 测试 | `ctest --test-dir build_verify --output-on-failure` | 0 | **8/8 通过**（shell、b_repository、b_focus_regression、c_reward、c_pet、c_petpage、c_live、c_e2e） |
 
-## A. 替身：4 个测试目标全绿
+`build_verify` 是全新目录：从零配置、从零编译（不是 `ninja: no work to do` 的增量结果），编译完立刻跑 CTest，两段日志分别是 `logs/c_build_verify.log` 与 `logs/c_ctest.log`。日常开发复用 `build/` 目录即可。
 
-```text
-100% tests passed, 0 tests failed out of 4
-Total Test time (real) =   1.31 sec
-（shell / tst_c_reward / tst_c_pet / tst_c_petpage）
-```
+C 自有的 5 个目标用例数（QTest 展开后的 `Totals`）：
 
-日志：`logs/c_build_full.log`、`logs/c_maxlevel_pass_20261127.txt`。这一步证明模块能在工程基线上编译、链接、运行，不证明持久化。
+| 目标 | 用例数 | 跑在什么上 | 日志 |
+|---|---|---|---|
+| `tst_c_reward` | 20 | 内存替身 | `logs/c_reward.txt` |
+| `tst_c_pet` | 21 | 内存替身 | `logs/c_pet.txt` |
+| `tst_c_petpage` | 8 | 内存替身 + 真实控件 | `logs/c_petpage.txt` |
+| `tst_c_live` | 11 | **真实 SQLite（B 的 Repository）** | `logs/c_live.txt` |
+| `tst_c_e2e` | 3 | **真实 SQLite + A 的主窗口** | `logs/c_e2e.txt` |
 
-## B. 真实 SQLite：7/7 通过
+合计 63 条，全部通过；五份日志末尾均为 `Totals: N passed, 0 failed`，进程退出码 0。
 
-```text
-100% tests passed, 0 tests failed out of 7
-Total Test time (real) =   2.74 sec
-（shell / 工程既有持久化用例 / tst_c_reward / tst_c_pet / tst_c_petpage / tst_c_live / tst_c_e2e）
-```
+## 2 逐条验收（原任务 C-T01 ~ C-T09）
 
-`c_live` 明细（`logs/c_live_pass.txt`，8 passed / 0 failed，含 1 条 XFAIL 见「已知约束」）：
+| ID | 预期 | 实际结果 | 状态 | 证据 |
+|---|---|---|---|---|
+| C-T01 | 空库 0 币点喂食 → Lv.1/EXP 0/心情 70，提示不足，数值不变 | 真实库返回 `InsufficientCoins`「金币不足，完成专注后再来」，余额/EXP/心情/流水全不变；页面按钮仍可点，点击后弹同一条提示 | 通过 | `c_live.txt`、`c_petpage.txt`、`screenshots/pet_insufficient_before_*.png` + `pet_insufficient_dialog_*.png` |
+| C-T02 | 真实完成 25 分钟 → 只新增 +20 收入，对应真实 sessionId | 真实库写入 1500 秒自然完成记录后结算，`ledger` 只多一行 `+20`，`operation_id=reward:<sessionId>` | 通过 | `c_live.txt`、`c_e2e.txt` |
+| C-T03 | 同 sessionId 结算两次 / 重启再重试 → 仅一行，余额只加一次，`newlyCredited=false` | 连续 3 次重试 + 关库重开后再结算，`ledger` 始终 1 行，余额 40 币不变，`newlyCredited` 均为 false | 通过 | `c_live.txt` |
+| C-T04 | Running/Paused/Abandoned/不存在 ID/休息 → 无收入，返回明确错误 | 放弃（Abandoned）结算报错且 0 收入；未满时长的 `completeSession` 直接被拒、库内仍是 Running；不存在 ID 返回 NotFound；休息 `insertRunningSession` 报 Validation、`sessions` 0 行 | 通过 | `c_live.txt`、`c_reward.txt` |
+| C-T05 | 20 币喂食一次再重启 → 5 币 / +10 EXP / +15 心情，结果保留 | 真实库喂食后 5 币 / 10 EXP / 85 心情；关库重开三个值不变 | 通过 | `c_live.txt`、`c_pet.txt` |
+| C-T06 | 事务内制造失败或重复同 OperationId → 一起回滚；重复命令不重复扣 15 | 奖励事务：`reward_state` 更新失败 → 收入行与状态一起回滚、保持 Pending；喂食事务：`pet_state` 更新失败 → −15 流水/EXP/心情全回滚；解除故障后重试各只成功一次；重复 OperationId 余额与流水不动 | 通过 | `c_live.txt`、`c_pet.txt` |
+| C-T07 | EXP 40→50、140→150 与满级后继续喂食 → 升 Lv.2/Lv.3，经验累计；无 Lv.4；满级隐藏升级条但**仍正确扣币和增长** | 替身与真实库均为：50→Lv.2、150→Lv.3；满级再喂 −15 币 / +10 EXP / 心情 +15（满 100 时 `moodAdded=0`），等级保持 Lv.3、不发 `petLeveled`、进度条隐藏 | 通过 | `c_pet.txt`、`c_live.txt`、`screenshots/pet_lv3_maxed_*.png` vs `pet_lv3_feed_after_max_*.png` |
+| C-T08 | 结算失败后重试成功；任务完成/放弃专注均 0 币 | 结算注入失败后 `reward_state=Pending`、0 流水；解除后重试入账一笔。放弃专注 0 币；任务完成本身不产生金币（金币只来自已保存的自然完成专注） | 通过 | `c_live.txt`、`c_reward.txt` |
+| C-T09 | 喂食/到账后不重启切总览、宠物、统计 → 同一余额，无页面私有钱包 | 主窗口端到端：结算后总览显示「20 金币」，宠物页同值；界面喂食后两处同时变「5 金币」；统计总时长 1500 秒；重开程序仍是 5 币 / 10 EXP / 85 心情 | 通过 | `c_e2e.txt`、`screenshots/pet_lv2_after_feeds_*.png` |
 
-```text
-PASS ct01_emptyDatabaseRefusesFeed
-PASS ct02_realCompletionCreditsTwentyOnce
-PASS ct03_settleTwiceSurvivesReopen
-PASS ct04_ineligibleSessionsGetNothing
-PASS ct05_feedPersistsAcrossReopen
-XFAIL ct06_duplicateOperationIdChargesOnce
-PASS ct06_duplicateOperationIdChargesOnce
-```
+## 3 截图验收
 
-## 逐条状态
+| 尺寸 | 文件 | 结论 |
+|---|---|---|
+| 1280×720 | `pet_lv1_empty_1280x720.png`、`pet_lv2_after_feeds_1280x720.png`、`pet_lv3_maxed_1280x720.png`、`pet_lv3_feed_after_max_1280x720.png`、`pet_insufficient_*_1280x720.png` | 版式正常；页面内容高度约 795 px，底部"成长进度"在首屏之外，需纵向滚动（非截断） |
+| 1366×768 | 同上 `_1366x768` | 三张指标卡与按钮完整可见 |
+| 1600×900 | 同上 `_1600x900` | 三张指标卡 + 成长进度条同屏完整可见 |
+| 升级框 | `pet_levelup_dialog_1366x768.png` | 「布丁成长到了 Lv.2」+「继续加油」 |
+| 满级继续喂食 | `pet_lv3_maxed_1366x768.png`（63 币 / 150 EXP）→ `pet_lv3_feed_after_max_1366x768.png`（48 币 / 160 EXP） | 满级仍扣 15 币、加 10 EXP，等级保持 Lv.3，按钮始终可点 |
+| 余额不足 | `pet_insufficient_dialog_1366x768.png` | 「金币不足，完成专注后再来」，点前点后数值一致 |
+| 写库失败 | `pet_feed_failure_dialog_1366x768.png`、`pet_feed_failure_after_1366x768.png` | 「喂食失败，金币和宠物状态都没有变化，请重试。」，数值不变 |
 
-| 用例 | 步骤 | 预期 | 替身 | 真实 SQLite | 证据 |
-|---|---|---|---|---|---|
-| C-T01 | 空库进入宠物页，0 币点喂食 | Lv.1 / 0 EXP / 心情 70；提示不足，数值全不变 | 通过 | **通过**：`ct01` 断言 0 币 / 0 EXP / 心情 70，账本 0 行 | `c_live_pass.txt` |
-| C-T02 | 真实完成 25 分钟，查 ledger 与余额 | 只新增 +20 收入，绑定真实 sessionId | 通过 | **通过**：账本 1 行、`delta=20`、`operation_id=reward:sess-25min`、`reward_state=Settled` | `c_live_pass.txt` |
-| C-T03 | 同一 sessionId 结算两次 / 重开后再试 | 仅一条收入行；余额只加一次；`newlyCredited=false` | 通过（`Disk` 快照模拟） | **通过**：同进程二次 + `close()`/`open()` 后第三次，账本始终 1 行、余额 20 | `c_live_pass.txt` |
-| C-T04 | Running / Abandoned / 不存在 ID / 休息 / 短会话 | 无收入；中文错误；不伪造完成记录 | 通过 | **通过 + 两条边界修正**：Running / Abandoned / 不存在 / 空 ID 全部拒绝；Rest 与 <900 秒在入库层被 SCHEMA 挡住（见「已知约束」2、3） | `c_live_pass.txt` |
-| C-T05 | 有 20 币喂食一次，重开 | 余额 5、EXP +10、心情 +15，均保留 | 通过（快照模拟） | **通过**：喂食后 `5 币 / 10 EXP / 心情 85`，`close()`/`open()` 后不变；账本 2 行 | `c_live_pass.txt` |
-| C-T06 | 事务失败回滚 / 重复同 OperationId | 一起回滚；重复命令不重复扣 15 | 通过（故障注入） | **部分通过**：幂等侧真实通过（余额 45、账本 4 行、重试不新增）；回滚侧在替身里注入验证，真实库未制造写失败 | `c_live_pass.txt` |
-| C-T07 | EXP 40→50、49→59、140→150、149→159；满级后再点喂食 | 升 Lv.2 / Lv.3，经验累计不重置；无 Lv.4；满级隐藏进度条、按钮置灰「已满级」，喂食被拒且不扣币 | 通过（6 组边界 + 满级拒绝）：`ct07_maxLevelRefusesFeedWithoutCharging` 断言 20 币 / 150 EXP / 心情 70 / 账本 1 行均不变 | 未造 150 EXP 场景；`levelForExp` 与数据层实现逐字一致（50/150） | `tst_pet.cpp`、`tst_petpage.cpp` |
-| C-T08 | 结算失败重试；完成任务 / 放弃 | 失败不加币，重试一次成功；均 0 币 | 通过（替身注入）：C 返回 `SettlementPending` 已实测 | 部分：重试调用链在结算调用方，未接入 | `tst_reward.cpp` |
-| C-T09 | 切总览 → 宠物 → 统计 | 同一余额；无页面私有钱包 | 通过 | 部分：`pet()` 直读 `petSnapshot()` 已在真实库验证；跨页刷新由主窗口统一驱动，未接入 | `c_live_pass.txt` |
+截图由 `fg_c_petshot` 在真实显示环境生成（offscreen 平台缺字体，中文会变方块），驱动的是真实 `Repository` 与主窗口，顶部为「正式数据 · 本地运行」。
 
-## 已知约束（三条，都会限制可测范围）
+## 4 仍需共同运行的项目
 
-1. **幂等重试的回执字段失真**：`Repository::feedPetAtomically` 命中幂等重试分支时返回 `coinsSpent=15`，而这一轮实际扣款是 0。余额、账本、EXP 全部正确，只有回执里「本次扣除」不对。若 UI 或结算流程用 `coinsSpent` 显示金额，重试会误报扣款。用例 `ct06_duplicateOperationIdChargesOnce` 用 `QEXPECT_FAIL` 标注了这个差异，未改动实现。建议回执在重试分支返回 `coinsSpent=0`。
+以下两项**不由单机自动化替代**，需要与其他角色在同一台机器、同一份组合副本上执行并共同签字：
 
-2. **Rest 模式在数据层不可达**：`SCHEMA_V1` 的 `sessions.mode CHECK(mode IN(0,1))`，而 `FocusMode::Rest=2`。休息会话进不了库，`mode==Rest` 分支是纯防御代码；要支持休息需先改 schema。
+1. **真实等待 25 分钟自然完成**：从界面点击开始专注、等待计时自然走完、由完成协调器自动结算，核对总览/宠物页到账 20 币。`tst_c_live` / `tst_c_e2e` 里用的是"已保存的完成记录"，只证明结算链路，不证明整段计时。
+2. **跨角色组合回归**：最新 main + 本分支 + D 的音乐设置同时运行，确认喂食音效、升级弹窗与设置项互不干扰。
 
-3. **“不足 5 分钟不发币”不可达**：`planned_seconds CHECK BETWEEN 900 AND 5400 AND %300=0`，最短 15 分钟 = 12 币。已验证 `planned=900 → 12 币`，`expected<=0` 分支同为防御代码。
+## 5 本次修复项对照
 
-另有一条与产品口径相关：`feedPetAtomically` 固定校验 `cost==15`，`coin_ledger` 的 CHECK 固定 `reason='feed' AND delta=-15`，因此“满级免费喂食只补心情”无法落库。本模块因此采用“满级拒绝喂食”：`feed()` 在余额检查**之前**拦下，返回 `InvalidState`「布丁已经满级，不用再喂啦」，不扣币不写库；页面把按钮置灰为「已满级」。若要改成免费喂食，需要放开 `cost` 校验并允许 `delta=0`（或新增 `feed_free` reason），属 schema 变更。
-
-## C. 端到端闭环（真实 SQLite + 真实主窗口）
-
-`tst_c_e2e` 用真实 `Repository` 与真实 `MainWindow` / `PetPage`，只把 Task / Focus / Settings / Music 换成替身，走完一整条用户旅程：
-
-```text
-0 金币 (Lv.1)
-  -> 完成 25 分钟并落库 (completeSession)
-  -> 结算
-  -> 宠物页自动刷新成 20 金币      ← dataChanged -> refreshAll
-  -> 点喂食 -> 5 金币 / 累计经验 10 / 50 EXP / Lv.1
-  -> 关闭窗口，重新打开同一 SQLite
-  -> 仍是 5 金币 / 10 EXP / 心情 85
-PASS  fullLoop_focusToFeedToRestart()
-```
-
-结论：C 自身闭环成立（发币 → 落库 → 刷新 → 喂食 → 重启保留）。应用启动时的服务装配由组合根负责，当前 Live 分支尚未构造真实实现，因此界面上暂时看不到这份代码的行为。
-
-## 复现命令
-
-```bash
-# 基线工程（替身）
-cmake -S Qt_UI_Starter -B build_full -G Ninja -DCMAKE_BUILD_TYPE=Debug \
-      -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64
-cmake --build build_full -j 8
-ctest --test-dir build_full --output-on-failure
-
-# 接入真实 SQLite Repository 后
-ctest --test-dir build --output-on-failure
-```
-
-## 仍未覆盖
-
-- 真实库上的写失败注入（磁盘满 / 锁表）与回滚，只有替身注入；
-- 1280×720 与 1600×900 极值窗口（现有截图覆盖 1440×900）；
-- 真实库中 150 EXP 的满级场景，靠 `levelForExp` 逐字比对兜底。
+| 编号 | 内容 | 落地位置 |
+|---|---|---|
+| C-F01 | 恢复满级后继续喂食（−15/+10/+15，无 Lv.4，按钮可点） | `PetManager::feed`、`PetPage` 按钮与脚注 |
+| C-F02 | 修正测试预期与两处文档误判（满级、重复回执、休息边界） | `tst_pet.cpp`、`tst_petpage.cpp`、`support/FakeRepository.cpp`、本目录文档 |
+| C-F03 | 补齐真实库与端到端测试源码、构建登记、三种尺寸截图 | `tests/c/tst_c_live.cpp`、`tests/c/tst_c_e2e.cpp`、`tests/c/CMakeLists.txt`、`tests/c/tools/petshot.cpp`、`screenshots/` |

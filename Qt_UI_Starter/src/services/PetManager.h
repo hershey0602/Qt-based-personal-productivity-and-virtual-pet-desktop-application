@@ -15,8 +15,8 @@ Result<FeedReceipt> feed() override;
  static constexpr qint64 kFeedExp = 10;
  static constexpr int kFeedMood = 15;
 
- // 满级（Lv.3）后不再喂食。本版没有 Lv.4，EXP 已无成长空间，继续扣 15 币只会白花；
- // 数据层 feedPetAtomically 又只接受 cost=15 并写死 delta=-15，因此这里直接拒绝。
+ // 等级上限 Lv.3（C05）：满级后仍可喂食，照常 -15 币 / +10 EXP / +15 心情，
+ // 只是不再升级、不出现 Lv.4，界面隐藏成长进度。经验继续如实累计。
  static constexpr int kMaxLevel = 3;
 
  // 累计 50 升级 Lv.2，150 升级 Lv.3；本版没有 Lv.4。经验不因升级重置。

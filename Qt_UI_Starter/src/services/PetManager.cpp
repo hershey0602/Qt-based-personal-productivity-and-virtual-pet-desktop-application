@@ -11,12 +11,6 @@ QString feedFailedMessage()
     return QStringLiteral("喂食失败，金币和宠物状态都没有变化，请重试。");
 }
 
-QString maxLevelMessage()
-{
-    // Lv.3 之后没有 Lv.4，喂食既不加等级也没有成长空间，还要扣 15 币，直接说明原因。
-    return QStringLiteral("布丁已经满级，不用再喂啦");
-}
-
 QString newFeedOperationId()
 {
     return QStringLiteral("feed:") + QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -74,11 +68,8 @@ Result<FeedReceipt> PetManager::feed()
     if (!before.ok) {
         return {false, {}, {AppErrorCode::Persistence, feedFailedMessage(), before.error.diagnostic}};
     }
-    // 满级先拦：本版没有 Lv.4，喂食只剩“扣 15 币换 0 成长”这一种结果。
-    // 必须放在余额检查之前——满级且没钱时应提示“已满级”，不能误报“金币不足”。
-    if (levelForExp(before.value.cumulativeExp) >= kMaxLevel) {
-        return {false, {}, {AppErrorCode::InvalidState, maxLevelMessage(), {}}};
-    }
+    // 满级（Lv.3）不是拒绝理由：C05 要求满级仍可喂食，照常扣 15 币、加 10 EXP、加 15 心情，
+    // 只是等级封顶、不出现 Lv.4。这里只做余额检查，其余交给原子端口。
     if (before.value.coins < kFeedCost) {
         return {false, {}, {AppErrorCode::InsufficientCoins, insufficientCoinsMessage(), {}}};
     }

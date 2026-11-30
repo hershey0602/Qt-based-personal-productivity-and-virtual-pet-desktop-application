@@ -16,7 +16,9 @@ private slots:
  void ct06_eachClickIsItsOwnIntent();
  void ct07_levelThresholds_data();
  void ct07_levelThresholds();
- void ct07_maxLevelRefusesFeedWithoutCharging();
+ void ct07_maxLevelKeepsFeedingWithoutLevelUp();
+ void ct07_maxLevelMoodSaturatesButStillCharges();
+ void ct07_maxLevelInsufficientCoinsChangesNothing();
  void ct07_moodCapsAtOneHundred();
  void signals_onlyOnAppliedChanges();
  void pet_snapshotComesFromRepository();
@@ -135,11 +137,17 @@ void TestPetManager::ct06_duplicateOperationIdDoesNotChargeTwice()
  const auto replay=repo.feedPetAtomically(command);
  QVERIFY(replay.ok);
  QVERIFY(!replay.value.newlyApplied);
- QCOMPARE(replay.value.expAdded,qint64(0));
- QCOMPARE(replay.value.moodAdded,0);
+ // DATABASE_CONTRACT：重复 OperationId 返回原事件回执（金额与增量都是原事件的真实值），
+ // 但 newlyApplied=false 才代表“这次没有再发生”，余额和流水都不动。
+ QCOMPARE(replay.value.coinsSpent,first.value.coinsSpent);
+ QCOMPARE(replay.value.expAdded,first.value.expAdded);
+ QCOMPARE(replay.value.moodAdded,first.value.moodAdded);
+ QCOMPARE(replay.value.levelBefore,first.value.levelBefore);
+ QCOMPARE(replay.value.levelAfter,first.value.levelAfter);
  QCOMPARE(repo.ledgerRows(),2);                    // 奖励行 + 一条喂食行
  QCOMPARE(repo.ledgerCoins(),Coins(5));            // 只扣了一次 15
  QCOMPARE(repo.petSnapshot().value.cumulativeExp,qint64(10));
+ QCOMPARE(repo.petSnapshot().value.mood,85);
 }
 
 void TestPetManager::ct06_eachClickIsItsOwnIntent()
@@ -167,6 +175,8 @@ void TestPetManager::ct07_levelThresholds_data()
  QTest::newRow("49-to-59")<< qint64(49) << 1 << 2;
  QTest::newRow("140-to-150")<< qint64(140) << 2 << 3;
  QTest::newRow("149-to-159")<< qint64(149) << 2 << 3;
+ QTest::newRow("150-to-160")<< qint64(150) << 3 << 3;   // 满级继续喂：不升级
+ QTest::newRow("900-to-910")<< qint64(900) << 3 << 3;   // 高经验也一直 Lv.3
 }
 
 void TestPetManager::ct07_levelThresholds()
@@ -193,42 +203,94 @@ void TestPetManager::ct07_levelThresholds()
   QCOMPARE(leveled.first().first().value<fg::FeedReceipt>().levelAfter,expectedLevelAfter);
 }
 
-void TestPetManager::ct07_maxLevelRefusesFeedWithoutCharging()
+void TestPetManager::ct07_maxLevelKeepsFeedingWithoutLevelUp()
 {
+ // C05 / C-T07：Lv.3 仍可喂食，照常 -15 币、+10 EXP、+15 心情；等级封顶，无 Lv.4。
  FakeRepository repo;
  PetManager pet(repo);
- fund(repo);                                       // 20 币，本来足够付一次喂食
+ fund(repo);                                       // 20 币
  repo.seedPet(150,70);                             // 已满级
  QSignalSpy changed(&pet,SIGNAL(petChanged(fg::PetSnapshot)));
  QSignalSpy leveled(&pet,SIGNAL(petLeveled(fg::FeedReceipt)));
 
  const auto result=pet.feed();
- QVERIFY(!result.ok);
- QCOMPARE(int(result.error.code),int(AppErrorCode::InvalidState));
- QVERIFY(result.error.message.contains(QStringLiteral("满级")));
+ QVERIFY2(result.ok,qPrintable(result.error.message));
+ QVERIFY(result.value.newlyApplied);
+ QCOMPARE(result.value.coinsSpent,Coins(15));
+ QCOMPARE(result.value.expAdded,qint64(10));
+ QCOMPARE(result.value.moodAdded,15);
+ QCOMPARE(result.value.levelBefore,3);
+ QCOMPARE(result.value.levelAfter,3);              // 没有 Lv.4
+ QCOMPARE(result.value.pet.coins,Coins(5));
+ QCOMPARE(result.value.pet.cumulativeExp,qint64(160));
+ QCOMPARE(result.value.pet.mood,85);
+ QCOMPARE(result.value.pet.level,3);
+ QCOMPARE(changed.count(),1);                      // 实际发生写入就通知页面刷新
+ QCOMPARE(leveled.count(),0);                      // 没有升级，不弹升级框
 
- // 满级不写库：余额、EXP、心情、流水行数一个都不许动
- const auto after=repo.petSnapshot();
- QVERIFY(after.ok);
- QCOMPARE(after.value.coins,Coins(20));
- QCOMPARE(after.value.cumulativeExp,qint64(150));
- QCOMPARE(after.value.mood,70);
- QCOMPARE(repo.ledgerRows(),1);                    // 只有那笔 20 币奖励，没有 feed 行
- QCOMPARE(repo.ledgerCoins(),Coins(20));
- QCOMPARE(changed.count(),0);
- QCOMPARE(leveled.count(),0);
+ // 只有一条 -15 喂食流水（加上那笔 20 币奖励）
+ QCOMPARE(repo.ledgerRows(),2);
+ int feedRows=0;
+ for(const auto& row:repo.rows())
+  if(row.reason==QStringLiteral("feed")){++feedRows;QCOMPARE(row.delta,Coins(-15));}
+ QCOMPARE(feedRows,1);
 
- // 满级且没钱时优先提示“已满级”，不能误报“金币不足”
- FakeRepository broke;
- PetManager brokePet(broke);
- broke.seedPet(150,70);
- const auto empty=brokePet.feed();
- QVERIFY(!empty.ok);
- QVERIFY(empty.error.message.contains(QStringLiteral("满级")));
+ // 重启后数值保持，等级仍由 EXP 推导为 Lv.3
+ FakeRepository reopened;
+ reopened.restore(repo.disk());
+ PetManager afterRestart(reopened);
+ const auto snapshot=afterRestart.pet();
+ QVERIFY(snapshot.ok);
+ QCOMPARE(snapshot.value.coins,Coins(5));
+ QCOMPARE(snapshot.value.cumulativeExp,qint64(160));
+ QCOMPARE(snapshot.value.level,3);
 
- // 等级封顶 Lv.3，不存在 Lv.4；门槛函数对满级返回 0
+ // 等级封顶 Lv.3，不存在 Lv.4；门槛函数对满级返回 0（用于隐藏进度条）
  QCOMPARE(PetManager::levelForExp(100000),3);
  QVERIFY(PetManager::expThresholdForLevel(4)==0);
+}
+
+void TestPetManager::ct07_maxLevelMoodSaturatesButStillCharges()
+{
+ // 满级且心情 95：心情只加 5，但金币照扣 15、EXP 照加 10。
+ FakeRepository repo;
+ PetManager pet(repo);
+ fund(repo);
+ repo.seedPet(150,95);
+
+ const auto result=pet.feed();
+ QVERIFY2(result.ok,qPrintable(result.error.message));
+ QCOMPARE(result.value.moodAdded,5);               // 饱和到 100 的实际增加量
+ QCOMPARE(result.value.pet.mood,100);
+ QCOMPARE(result.value.coinsSpent,Coins(15));
+ QCOMPARE(result.value.pet.coins,Coins(5));
+ QCOMPARE(result.value.expAdded,qint64(10));
+ QCOMPARE(result.value.pet.cumulativeExp,qint64(160));
+ QCOMPARE(result.value.levelAfter,3);
+}
+
+void TestPetManager::ct07_maxLevelInsufficientCoinsChangesNothing()
+{
+ // 满级但不足 15 币：报金币不足，币/经验/心情/流水一个都不动（满级不是拒绝理由）。
+ FakeRepository repo;
+ PetManager pet(repo);
+ repo.seedPet(150,70);
+ QSignalSpy changed(&pet,SIGNAL(petChanged(fg::PetSnapshot)));
+ QSignalSpy leveled(&pet,SIGNAL(petLeveled(fg::FeedReceipt)));
+
+ const auto result=pet.feed();
+ QVERIFY(!result.ok);
+ QCOMPARE(int(result.error.code),int(AppErrorCode::InsufficientCoins));
+ QCOMPARE(result.error.message,QStringLiteral("金币不足，完成专注后再来"));
+
+ const auto after=repo.petSnapshot();
+ QVERIFY(after.ok);
+ QCOMPARE(after.value.coins,Coins(0));
+ QCOMPARE(after.value.cumulativeExp,qint64(150));
+ QCOMPARE(after.value.mood,70);
+ QCOMPARE(repo.ledgerRows(),0);
+ QCOMPARE(changed.count(),0);
+ QCOMPARE(leveled.count(),0);
 }
 
 void TestPetManager::ct07_moodCapsAtOneHundred()

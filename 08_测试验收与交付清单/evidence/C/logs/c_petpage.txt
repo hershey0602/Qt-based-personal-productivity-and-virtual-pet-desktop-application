@@ -1,0 +1,22 @@
+********* Start testing of TestPetPage *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : TestPetPage::initTestCase()
+PASS   : TestPetPage::defaults_showLv1ZeroCoins()
+PASS   : TestPetPage::labels_followRepositoryValues()
+QWARN  : TestPetPage::feed_updatesLabelsAndFootnote() QFontDatabase: Cannot find font directory D:/Qt/6.11.2/mingw_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestPetPage::feed_updatesLabelsAndFootnote() This plugin does not support propagateSizeHints()
+QWARN  : TestPetPage::feed_updatesLabelsAndFootnote() This plugin does not support propagateSizeHints()
+PASS   : TestPetPage::feed_updatesLabelsAndFootnote()
+QWARN  : TestPetPage::feed_insufficientKeepsEverything() This plugin does not support propagateSizeHints()
+QWARN  : TestPetPage::feed_insufficientKeepsEverything() This plugin does not support propagateSizeHints()
+PASS   : TestPetPage::feed_insufficientKeepsEverything()
+QWARN  : TestPetPage::levelUp_switchesArtAndKeepsProgress() This plugin does not support propagateSizeHints()
+QWARN  : TestPetPage::levelUp_switchesArtAndKeepsProgress() This plugin does not support propagateSizeHints()
+PASS   : TestPetPage::levelUp_switchesArtAndKeepsProgress()
+QWARN  : TestPetPage::maxLevel_hidesProgressAndKeepsFeeding() This plugin does not support propagateSizeHints()
+QWARN  : TestPetPage::maxLevel_hidesProgressAndKeepsFeeding() This plugin does not support propagateSizeHints()
+PASS   : TestPetPage::maxLevel_hidesProgressAndKeepsFeeding()
+PASS   : TestPetPage::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 693ms
+********* Finished testing of TestPetPage *********

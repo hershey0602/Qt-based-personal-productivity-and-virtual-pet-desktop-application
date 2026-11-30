@@ -5,9 +5,7 @@ namespace {
 // 文案统一 QStringLiteral，避免源文件编码影响宽字符。
 QString feedButtonText() { return QStringLiteral("喂食（-15 金币）"); }
 QString feedBusyText() { return QStringLiteral("喂食中…"); }
-QString maxLevelButtonText() { return QStringLiteral("已满级"); }
 QString feedFootnoteText() { return QStringLiteral("专注获得金币，喂食帮助布丁成长。"); }
-QString maxLevelFootnoteText() { return QStringLiteral("布丁已满级，不需要再喂食了。"); }
 QString duplicateFeedText() { return QStringLiteral("这次喂食已经记录过，没有重复扣金币。"); }
 QString petArtPath(int level) { return QStringLiteral(":/fg/UI_ASSETS/pets/pet_buding_lv%1.png").arg(qBound(1, level, 3)); }
 constexpr int kArtWidth = 340;   // 与 layouts/pet.json 的 pet.art 尺寸一致
@@ -35,21 +33,20 @@ void PetPage::refresh(){
  refreshView();  // 公共绑定：@level/@coins/@exp/@mood/@expText
  const Result<PetSnapshot> snapshot=services_.pet();
  if(!snapshot.ok)return;  // 读库失败：保留上一帧，不显示假数据也不清零
- maxLevel_=snapshot.value.level>=PetManager::kMaxLevel;
  renderArt(snapshot.value.level);
  renderProgress(snapshot.value);
  renderMood(snapshot.value);
  renderFootnote();
  if(auto* button=qobject_cast<QPushButton*>(component("pet.feedButton"))){
-  // PET-07：未满级时空余额也可点，由业务提示，不禁用按钮；
-  // 满级则直接置灰并改文案，不让用户点了才被拒（本版无 Lv.4，喂食已无收益）。
-  button->setEnabled(!maxLevel_);
-  button->setText(maxLevel_?maxLevelButtonText():feedButtonText());
+  // PET-07：余额不足也允许点击，由业务给出提示，不在 UI 层提前禁用；
+  // C05：满级同样可点，照常扣 15 币、加经验心情，只是不再升级。
+  button->setEnabled(!feeding_);
+  button->setText(feedButtonText());
  }
 }
 
 void PetPage::onFeed(){
- if(feeding_||maxLevel_)return;  // UI 层防重复提交；满级不发起写请求，避免误扣币
+ if(feeding_)return;  // UI 层防重复提交；下一次明确点击才是新的喂食意图
  feeding_=true;
  auto* button=qobject_cast<QPushButton*>(component("pet.feedButton"));
  if(button){button->setEnabled(false);button->setText(feedBusyText());}
@@ -123,6 +120,6 @@ void PetPage::renderMood(const PetSnapshot& pet){
 
 void PetPage::renderFootnote(){
  if(auto* label=qobject_cast<QLabel*>(component("pet.feedFootnote")))
-  label->setText(feedback_.isEmpty()?(maxLevel_?maxLevelFootnoteText():feedFootnoteText()):feedback_);
+  label->setText(feedback_.isEmpty()?feedFootnoteText():feedback_);
 }
 }
