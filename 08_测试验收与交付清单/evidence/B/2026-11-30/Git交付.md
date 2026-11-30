@@ -10,6 +10,7 @@
 - 已创建 PR #6：https://github.com/hershey0602/Qt-based-personal-productivity-and-virtual-pet-desktop-application/pull/6 。
 - PR方向：`codex/b-task-completion` → `main`；创建后核对状态为 open、merged=false，等待组长审阅，不自动合并。
 - 早先非交互推送因缺少登录凭据失败的问题已解决；密码和令牌未写入交付文件。
+- 按用户要求再次fetch并审计最新main差异，详见同目录差异审计.md；PR说明已补齐B-F逐项状态、测试统计、接口与共同验收事项，以本轮文档提交推送后更新PR #6正文。
 
 完成本机验证后，仅推送本人分支：
 
