@@ -1,0 +1,16 @@
+# C 部分验收环境（2026-11-30）
+
+Windows 11 (10.0.26300.9974, x64)
+Qt        6.11.2 mingw_64（含 QtTest / QtSql / QSQLITE 驱动）
+编译器     MinGW GCC 13.1.0 (x86_64-posix-seh-rev1)
+CMake      3.30.5
+Ninja      1.12.1
+构建类型   Debug，生成器 Ninja，验收构建目录 Qt_UI_Starter/build_merge
+基线       main @ 92f2814fde4556ad1d64ed3e35e243788968a7f6
+            （已含 A 的 Live 装配、B 的真实 Repository/Migrations、D 的音量持久化）
+合并提交   b9c5429（feature/c-pet-reward-growth 合入上述 main）
+
+说明：本机 Qt 安装在 D:/Qt，配置统一带
+      -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64
+      不需要临时导出参数，也不需要手工拷贝 DLL：工程顶层的 fg_test_runtime()
+      已为每个测试目标设置 PATH / QT_PLUGIN_PATH。

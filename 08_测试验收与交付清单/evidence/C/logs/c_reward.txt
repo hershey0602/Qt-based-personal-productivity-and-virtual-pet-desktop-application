@@ -1,0 +1,24 @@
+********* Start testing of TestRewardService *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : TestRewardService::initTestCase()
+PASS   : TestRewardService::coinFormula(299s-below-one-unit)
+PASS   : TestRewardService::coinFormula(300s-5min)
+PASS   : TestRewardService::coinFormula(900s-15min)
+PASS   : TestRewardService::coinFormula(1500s-25min)
+PASS   : TestRewardService::coinFormula(3000s-50min)
+PASS   : TestRewardService::coinFormula(zero)
+PASS   : TestRewardService::ct02_naturalCompletionCreditsOnce()
+PASS   : TestRewardService::ct03_repeatedSettlementIsIdempotent()
+PASS   : TestRewardService::ct03_restartThenRetryKeepsSingleRow()
+PASS   : TestRewardService::ct04_ineligibleSessionsPayNothing(running)
+PASS   : TestRewardService::ct04_ineligibleSessionsPayNothing(paused)
+PASS   : TestRewardService::ct04_ineligibleSessionsPayNothing(abandoned)
+PASS   : TestRewardService::ct04_ineligibleSessionsPayNothing(completed-short)
+PASS   : TestRewardService::ct04_unknownSessionIsNotFound()
+PASS   : TestRewardService::ct04_restModeIsRejected()
+PASS   : TestRewardService::ct08_commitFailureLeavesPendingThenRetrySucceeds()
+PASS   : TestRewardService::ct08_sessionReadFailureIsNotSuccess()
+PASS   : TestRewardService::ct09_balanceComesFromLedgerOnly()
+PASS   : TestRewardService::cleanupTestCase()
+Totals: 20 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+********* Finished testing of TestRewardService *********

@@ -1,0 +1,15 @@
+********* Start testing of TestCLive *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 13.1.0), windows 11
+PASS   : TestCLive::initTestCase()
+PASS   : TestCLive::ct01_emptyWalletRefusesFeedOnRealDb()
+PASS   : TestCLive::ct02_rewardThenFeedSurvivesReopen()
+PASS   : TestCLive::ct03_rewardIsIdempotentAcrossReopen()
+PASS   : TestCLive::ct04_ineligibleSessionsAreNotRewarded()
+PASS   : TestCLive::ct05_restNeverEntersSessions()
+PASS   : TestCLive::ct06_rewardRollbackKeepsPendingThenRetries()
+PASS   : TestCLive::ct06_feedRollbackKeepsValuesThenRetries()
+PASS   : TestCLive::ct06_duplicateOperationIdReturnsOriginalReceipt()
+PASS   : TestCLive::ct07_maxLevelStillFeedsOnRealDb()
+PASS   : TestCLive::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 444ms
+********* Finished testing of TestCLive *********
