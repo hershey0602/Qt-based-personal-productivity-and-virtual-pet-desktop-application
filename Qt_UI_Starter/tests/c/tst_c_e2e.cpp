@@ -110,7 +110,7 @@ void TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
   QCoreApplication::processEvents();
 
   QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("剩余金币：5 金币"));
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_expText")),QStringLiteral("累计经验 10 / 50 EXP"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_expText")),QStringLiteral("累计经验 10 EXP"));
   QVERIFY(labelText(*stack.window,QStringLiteral("pet_mood")).contains(QStringLiteral("85")));
   QCOMPARE(labelText(*stack.window,QStringLiteral("pet_feedFootnote")),
            QStringLiteral("-15 金币，+10 EXP，心情 +15"));
@@ -136,7 +136,7 @@ void TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
   stack.window->navigate(PageId::Pet);
   QCoreApplication::processEvents();
   QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("剩余金币：5 金币"));
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_expText")),QStringLiteral("累计经验 10 / 50 EXP"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_expText")),QStringLiteral("累计经验 10 EXP"));
   QVERIFY(labelText(*stack.window,QStringLiteral("pet_mood")).contains(QStringLiteral("85")));
   QCOMPARE(labelText(*stack.window,QStringLiteral("pet_levelTag")),QStringLiteral("Lv.1"));
 

@@ -7,8 +7,8 @@ QString feedButtonText() { return QStringLiteral("喂食（-15 金币）"); }
 QString feedBusyText() { return QStringLiteral("喂食中…"); }
 QString duplicateFeedText() { return QStringLiteral("这次喂食已经记录过，没有重复扣金币。"); }
 QString petArtPath(int level) { return QStringLiteral(":/fg/UI_ASSETS/pets/pet_buding_lv%1.png").arg(qBound(1, level, 3)); }
-constexpr int kArtWidth = 280;   // 与 pet.art 的布局尺寸一致
-constexpr int kArtHeight = 270;
+constexpr int kArtWidth = 430;   // 与 pet.art 的布局尺寸一致
+constexpr int kArtHeight = 410;
 }
 
 PetPage::PetPage(AppServices& services,QWidget* parent):LayoutPage(services,"pet",parent){
@@ -17,13 +17,13 @@ connect(this,&LayoutPage::actionRequested,this,[this](QString a){
  if(a==QStringLiteral("pet.feed"))onFeed();
  else if(a==QStringLiteral("pet.rename"))onRename();
 });
-// pet.art 的尺寸由布局与窗口共同决定，比 JSON 里的名义 340x315 小，
-// 按实际槽位等比缩放，完整显示形象。
+// 形象按大幅花园场景的实际槽位等比缩放。
 art_=qobject_cast<QLabel*>(component(QStringLiteral("pet.art")));
 if(art_)art_->installEventFilter(this);
 component("pet.info")->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 for(const auto& id:{"pet.nameRow","pet.wallet","pet.statusRow","pet.actions"})component(id)->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 if(auto name=qobject_cast<QLabel*>(component("pet.name"))){name->setStyleSheet("font-size:26px;font-weight:700;color:#2F4D35;");name->setMinimumWidth(0);name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);name->setWordWrap(true);}
+if(auto label=qobject_cast<QLabel*>(component("pet.levelProgress")))label->setAlignment(Qt::AlignCenter);
 component("pet.wallet")->setStyleSheet("QFrame#pet_wallet{background:#FFF5D9;border:1px solid #F0E4B7;border-radius:14px;}QLabel#pet_coins{font-size:20px;font-weight:700;color:#8A7335;}");
 
 refresh();
@@ -113,19 +113,18 @@ void PetPage::updateArtPixmap(){
 }
 
 void PetPage::renderProgress(const PetSnapshot& pet){
- if(auto label=qobject_cast<QLabel*>(component("pet.expText")))label->setText(pet.level>=3?QStringLiteral("累计经验 %1 EXP · 已满级").arg(pet.cumulativeExp):QStringLiteral("累计经验 %1 / %2 EXP").arg(pet.cumulativeExp).arg(PetManager::expThresholdForLevel(pet.level+1)));
- auto* bar=qobject_cast<QProgressBar*>(component("pet.progress"));
- if(!bar)return;
- const qint64 need=PetManager::expThresholdForLevel(pet.level+1);
- if(pet.level>=3||need<=0){
-  // 满级：隐藏进度条，不显示 Lv.4 或 100% 之后还差多少（PET-02）。
-  bar->setValue(100);
-  bar->hide();
-  return;
+ const int level=qBound(1,pet.level,PetManager::kMaxLevel);
+ if(auto label=qobject_cast<QLabel*>(component("pet.levelCurrent")))label->setText(QStringLiteral("Lv.%1").arg(level));
+ const bool maxed=level>=PetManager::kMaxLevel;
+ if(auto label=qobject_cast<QLabel*>(component("pet.levelNext")))label->setText(maxed?QStringLiteral("已满级"):QStringLiteral("Lv.%1").arg(level+1));
+ if(auto label=qobject_cast<QLabel*>(component("pet.expText")))label->setText(QStringLiteral("累计经验 %1 EXP%2").arg(pet.cumulativeExp).arg(maxed?QStringLiteral(" · 已满级"):QString()));
+ const qint64 previous=level==1?0:PetManager::expThresholdForLevel(level);
+ const qint64 next=PetManager::expThresholdForLevel(level+1);
+ if(auto label=qobject_cast<QLabel*>(component("pet.levelProgress"))){
+  if(maxed)label->setText(QStringLiteral("Lv.%1 已满级").arg(level));
+  else label->setText(QStringLiteral("本级经验 %1 / %2 EXP · 距离升级还需 %3 EXP").arg(qMax<qint64>(0,pet.cumulativeExp-previous)).arg(next-previous).arg(qMax<qint64>(0,next-pet.cumulativeExp)));
  }
- bar->show();
- bar->setRange(0,100);
- bar->setValue(int(qBound<qint64>(qint64(0),pet.cumulativeExp*100/need,qint64(100))));
+ if(auto bar=qobject_cast<QProgressBar*>(component("pet.progress"))){bar->setRange(0,100);bar->setValue(maxed?100:int(qBound<qint64>(qint64(0),(pet.cumulativeExp-previous)*100/(next-previous),qint64(100))));bar->setVisible(!maxed);}
 }
 
 void PetPage::renderMood(const PetSnapshot& pet){

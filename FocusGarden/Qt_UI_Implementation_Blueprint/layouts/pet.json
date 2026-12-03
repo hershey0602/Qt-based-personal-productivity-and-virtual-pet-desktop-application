@@ -22,25 +22,6 @@
       "kind": "h",
       "children": [
         {
-          "id": "pet.stage",
-          "kind": "v",
-          "children": [
-            {
-              "id": "pet.art",
-              "kind": "image",
-              "src": "pets/pet_buding_lv1.png",
-              "w": 280,
-              "h": 270,
-              "align": "center"
-            }
-          ],
-          "role": "petPreview",
-          "padding": 14,
-          "w": 310,
-          "h": 300,
-          "gap": 0
-        },
-        {
           "id": "pet.info",
           "kind": "v",
           "children": [
@@ -109,25 +90,6 @@
                   ],
                   "gap": 8,
                   "stretch": 1
-                },
-                {
-                  "id": "pet.experience",
-                  "kind": "v",
-                  "children": [
-                    {
-                      "id": "pet.expText",
-                      "kind": "label",
-                      "text": "@expText",
-                      "role": "muted"
-                    },
-                    {
-                      "id": "pet.progress",
-                      "kind": "progress",
-                      "h": 7
-                    }
-                  ],
-                  "gap": 8,
-                  "stretch": 1
                 }
               ],
               "gap": 20
@@ -164,12 +126,80 @@
           ],
           "gap": 16,
           "stretch": 1
+        },
+        {
+          "id": "pet.art",
+          "kind": "image",
+          "src": "pets/pet_buding_lv1.png",
+          "w": 430,
+          "h": 410,
+          "align": "center"
         }
       ],
+      "role": "petHero",
+      "padding": 28,
+      "gap": 28,
+      "minH": 466
+    },
+    {
+      "id": "pet.experience",
+      "kind": "v",
       "role": "card",
-      "padding": 20,
-      "gap": 26,
-      "minH": 340
+      "padding": 18,
+      "gap": 10,
+      "children": [
+        {
+          "id": "pet.growthHeader",
+          "kind": "h",
+          "gap": 12,
+          "children": [
+            {
+              "id": "pet.experience.heading",
+              "kind": "label",
+              "text": "成长进度",
+              "role": "cardTitle",
+              "stretch": 1
+            },
+            {
+              "id": "pet.expText",
+              "kind": "label",
+              "text": "@exp",
+              "role": "muted"
+            }
+          ]
+        },
+        {
+          "id": "pet.levelRow",
+          "kind": "h",
+          "gap": 16,
+          "children": [
+            {
+              "id": "pet.levelCurrent",
+              "kind": "label",
+              "text": "Lv.1",
+              "role": "tag"
+            },
+            {
+              "id": "pet.levelProgress",
+              "kind": "label",
+              "text": "",
+              "role": "body",
+              "stretch": 1
+            },
+            {
+              "id": "pet.levelNext",
+              "kind": "label",
+              "text": "Lv.2",
+              "role": "tag"
+            }
+          ]
+        },
+        {
+          "id": "pet.progress",
+          "kind": "progress",
+          "h": 12
+        }
+      ]
     }
   ],
   "padding": 0,

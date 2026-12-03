@@ -79,7 +79,7 @@ void TestPetPage::defaults_showLv1ZeroCoins()
  QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 0 ")));
  QVERIFY(labelText(*h.page,"pet.mood").contains(QStringLiteral("70 / 100")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：普通 · 70 / 100"));
- QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 0 / 50 EXP"));
+ QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 0 EXP"));
  QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QString());
 
  auto* bar=qobject_cast<QProgressBar*>(h.page->component("pet.progress"));
@@ -106,11 +106,11 @@ void TestPetPage::labels_followRepositoryValues()
  QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 60 ")));
  QVERIFY(labelText(*h.page,"pet.mood").contains(QStringLiteral("88 / 100")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 88 / 100"));
- QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 60 / 150 EXP"));
+ QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 60 EXP"));
 
  auto* bar=qobject_cast<QProgressBar*>(h.page->component("pet.progress"));
  QVERIFY(bar);
- QCOMPARE(bar->value(),40);  // 60 / 150
+ QCOMPARE(bar->value(),10);  // Lv.2: (60 - 50) / (150 - 50)
 }
 
 void TestPetPage::feed_updatesLabelsAndFootnote()
@@ -128,7 +128,7 @@ void TestPetPage::feed_updatesLabelsAndFootnote()
  QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：5 金币"));
  QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 10 ")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 85 / 100"));
- QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 10 / 50 EXP"));
+ QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 10 EXP"));
  QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("-15 金币，+10 EXP，心情 +15"));
  QCOMPARE(h.repo.ledgerCoins(),Coins(5));
 }
@@ -173,10 +173,10 @@ void TestPetPage::levelUp_switchesArtAndKeepsProgress()
 
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.2"));
  QVERIFY(labelText(*h.page,"pet.feedFootnote").contains(QStringLiteral("布丁升到 Lv.2")));
- QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 50 / 150 EXP"));  // 经验累计，不重置
+ QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 50 EXP"));  // 经验累计，不重置
  auto* bar=qobject_cast<QProgressBar*>(h.page->component("pet.progress"));
  QVERIFY(bar);
- QCOMPARE(bar->value(),33);  // 50 / 150
+ QCOMPARE(bar->value(),0);  // 刚升到 Lv.2，本级经验从 0 / 100 开始
 
  const QImage artAfter=artImage(*h.page);
  QVERIFY(!artAfter.isNull());
