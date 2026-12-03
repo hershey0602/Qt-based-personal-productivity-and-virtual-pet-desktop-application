@@ -148,12 +148,15 @@ struct CompletionResult {
 };
 struct DailyFocus { QDate date; qint64 seconds=0; };
 struct SessionHistoryRow { FocusSession session; Coins coins=0; };
+struct CategoryStatistics { int category=-1; TaskCounts tasks; qint64 todaySeconds=0; qint64 totalSeconds=0; };
+struct DailyReview { QDate date; QString content; int mood=-1; };
 struct StatisticsSnapshot {
  qint64 todaySeconds=0;
  qint64 totalSeconds=0;
  TaskCounts tasks;
  QVector<DailyFocus> last7Days;  // 固定7项，升序，包含今天，缺失日补0
  QVector<SessionHistoryRow> history;  // 结束时间降序
+ QVector<CategoryStatistics> categories;
 };
 struct MusicTrack { QString absolutePath; QString displayName; bool available=true; };
 struct MusicSnapshot {

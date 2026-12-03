@@ -33,6 +33,8 @@ Result<PetSnapshot> petSnapshot() const override;
 Result<SettlementReceipt> creditRewardAtomically(const RewardCreditRequest& request) override;
 Result<FeedReceipt> feedPetAtomically(const FeedCommand& command) override;
 
+Result<DailyReview> dailyReview(const QDate& date) const override;
+OperationResult saveDailyReview(const DailyReview& review) override;
 private:
  AppError error(AppErrorCode code, const QString& message, const QString& diagnostic = {}) const;
  OperationResult failure(AppErrorCode code, const QString& message, const QString& diagnostic = {}) const;

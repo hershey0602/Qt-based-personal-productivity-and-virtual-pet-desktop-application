@@ -1,62 +1,43 @@
 #include "StatisticsPage.h"
-
 namespace fg {
 namespace {
-QString sessionStatusText(SessionStatus status)
-{
-    return status == SessionStatus::Completed ? QStringLiteral("已完成")
-         : status == SessionStatus::Abandoned ? QStringLiteral("已放弃")
-                                               : QStringLiteral("进行中");
+QLabel* heading(const QString& text,QWidget* parent){auto label=new QLabel(text,parent);label->setStyleSheet("font-size:16px;font-weight:700;color:#2E4933;");return label;}
+void clearRows(QLayout* layout){while(auto item=layout->takeAt(0)){if(auto widget=item->widget()){widget->hide();widget->deleteLater();}delete item;}}
 }
+StatisticsPage::StatisticsPage(AppServices& services,QWidget* parent):LayoutPage(services,"statistics",parent){
+ auto root=qobject_cast<QVBoxLayout*>(component("statistics")->layout());
+ auto categories=createCard("statistics.categories",this);auto categoryBox=new QVBoxLayout(categories);categoryBox->setContentsMargins(20,18,20,20);categoryBox->setSpacing(14);categoryBox->addWidget(heading(QStringLiteral("分类概览"),categories));
+ auto categoryGrid=new QGridLayout;categoryGrid->setSpacing(12);QStringList names={QStringLiteral("学习"),QStringLiteral("工作"),QStringLiteral("生活"),QStringLiteral("自由专注")};QStringList colors={"#F0F5E4","#FFF4DE","#ECF5EC","#F2F0F7"};
+ for(int i=0;i<4;++i){auto card=new QFrame(categories);card->setObjectName(QString("statistics_category%1").arg(i));card->setProperty("role","category");card->setStyleSheet(QString("QFrame[role=\"category\"] {background:%1;border:1px solid #E5EBDD;border-radius:14px;}").arg(colors[i]));auto box=new QVBoxLayout(card);box->setContentsMargins(16,14,16,14);box->setSpacing(8);box->addWidget(heading(names[i],card));auto tasks=new QLabel(card);tasks->setObjectName(QString("statistics_category%1_tasks").arg(i));tasks->setProperty("role","muted");tasks->setWordWrap(true);tasks->setStyleSheet("font-size:12px;color:#7C8A70;");box->addWidget(tasks);categoryTasks_<<tasks;
+  auto progress=new QProgressBar(card);progress->setTextVisible(false);progress->setFixedHeight(5);progress->setStyleSheet("QProgressBar{border:0;border-radius:2px;background:#E0E7D8;}QProgressBar::chunk{border-radius:2px;background:#83A16B;}");box->addWidget(progress);categoryProgress_<<progress;
+  auto caption=new QLabel(QStringLiteral("今日专注"),card);caption->setStyleSheet("font-size:12px;color:#7C8A70;");box->addWidget(caption);auto today=new QLabel(card);today->setObjectName(QString("statistics_category%1_today").arg(i));today->setStyleSheet("font-size:23px;font-weight:700;color:#355538;");box->addWidget(today);categoryToday_<<today;auto total=new QLabel(card);total->setObjectName(QString("statistics_category%1_total").arg(i));total->setProperty("role","muted");total->setWordWrap(true);total->setStyleSheet("font-size:12px;color:#7C8A70;");box->addWidget(total);categoryTotal_<<total;categoryGrid->addWidget(card,0,i);categoryGrid->setColumnStretch(i,1);
+ }
+ categoryBox->addLayout(categoryGrid);root->insertWidget(2,categories);
+ auto journal=createCard("statistics.review",this);auto journalBox=new QVBoxLayout(journal);journalBox->setContentsMargins(20,18,20,20);journalBox->setSpacing(12);auto journalHeader=new QHBoxLayout;journalHeader->addWidget(heading(QStringLiteral("每日总结"),journal));journalHeader->addStretch();reviewDate_=new QDateEdit(QDate::currentDate(),journal);reviewDate_->setObjectName("review_date");reviewDate_->setCalendarPopup(true);reviewDate_->setDisplayFormat("yyyy-MM-dd");reviewDate_->setFixedWidth(150);reviewDate_->setMinimumHeight(34);reviewDate_->setStyleSheet("QDateEdit{background:#FAFCF6;border:1px solid #DEE8D6;border-radius:10px;padding:3px 8px;color:#52664C;}QDateEdit::drop-down{border:0;width:24px;}");journalHeader->addWidget(reviewDate_);journalBox->addLayout(journalHeader);
+ auto moods=new QHBoxLayout;moods->setSpacing(8);auto moodTitle=new QLabel(QStringLiteral("今天的心情"),journal);moodTitle->setProperty("role","muted");moods->addWidget(moodTitle);moodGroup_=new QButtonGroup(this);QStringList moodNames={QStringLiteral("开心"),QStringLiteral("平静"),QStringLiteral("充实"),QStringLiteral("疲惫"),QStringLiteral("低落")};
+ for(int i=0;i<moodNames.size();++i){auto button=createButton(QString("review.mood%1").arg(i),moodNames[i],ButtonRole::Outline,journal);button->setCheckable(true);setSmallButton(*button);button->setStyleSheet("QPushButton:checked{background:#F9E5AB;border-color:#DEC471;color:#746236;}");moodGroup_->addButton(button,i);moods->addWidget(button);connect(button,&QPushButton::clicked,this,&StatisticsPage::markReviewDirty);}moods->addStretch();journalBox->addLayout(moods);
+ reviewText_=new QTextEdit(journal);reviewText_->setObjectName("review_content");reviewText_->setAcceptRichText(false);reviewText_->setPlaceholderText(QStringLiteral("记下今天的收获、感受，或明天想做的一件事……"));reviewText_->setMinimumHeight(120);reviewText_->setMaximumHeight(180);reviewText_->setStyleSheet("QTextEdit{background:#FAFCF6;border:1px solid #DEE8D6;border-radius:12px;padding:10px;color:#40533F;font-size:14px;}");journalBox->addWidget(reviewText_);auto footer=new QHBoxLayout;reviewError_=new QLabel(journal);reviewError_->setObjectName("review_error");reviewError_->setProperty("role","error");reviewError_->setWordWrap(true);reviewError_->hide();footer->addWidget(reviewError_,1);footer->addStretch();saveReview_=createButton("review.save",QStringLiteral("保存总结"),ButtonRole::Primary,journal);footer->addWidget(saveReview_);journalBox->addLayout(footer);root->insertWidget(4,journal);
+ connect(reviewText_,&QTextEdit::textChanged,this,&StatisticsPage::markReviewDirty);connect(saveReview_,&QPushButton::clicked,this,[this]{saveReviewIfDirty();});connect(reviewDate_,&QDateEdit::dateChanged,this,[this](const QDate& date){if(!saveReviewIfDirty()){QSignalBlocker blocker(reviewDate_);reviewDate_->setDate(loadedDate_);return;}loadReview(date);});
+ auto historyLayout=qobject_cast<QVBoxLayout*>(component("statistics.history")->layout());auto label=component("statistics.history.heading");historyLayout->removeWidget(label);auto historyHeader=new QWidget;auto historyHeaderLayout=new QHBoxLayout(historyHeader);historyHeaderLayout->setContentsMargins(0,0,0,0);historyHeaderLayout->addWidget(label);historyHeaderLayout->addStretch();historyPeriod_=new QComboBox(historyHeader);historyPeriod_->setObjectName("statistics_historyPeriod");historyPeriod_->addItems({QStringLiteral("全部记录"),QStringLiteral("今天"),QStringLiteral("近7天")});historyPeriod_->setMinimumHeight(32);historyHeaderLayout->addWidget(historyPeriod_);historyLayout->insertWidget(0,historyHeader);
+ auto rows=component("statistics.table");historyLayout->removeWidget(rows);auto scroll=new QScrollArea;scroll->setObjectName("statistics_historyScroll");scroll->setFrameShape(QFrame::NoFrame);scroll->setWidgetResizable(true);scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);scroll->setMinimumHeight(180);scroll->setMaximumHeight(390);scroll->setWidget(rows);historyLayout->addWidget(scroll);connect(historyPeriod_,&QComboBox::currentIndexChanged,this,[this]{refresh();});refresh();
 }
-
-StatisticsPage::StatisticsPage(AppServices& services, QWidget* parent)
-    : LayoutPage(services, "statistics", parent)
-{
-    refresh();
+void StatisticsPage::markReviewDirty(){if(loadingReview_)return;reviewDirty_=true;saveReview_->setText(QStringLiteral("保存总结"));saveReview_->setEnabled(true);reviewError_->hide();}
+void StatisticsPage::loadReview(const QDate& date){
+ auto result=services_.dailyReview(date);if(!result.ok){if(loadedDate_.isValid()){QSignalBlocker block(reviewDate_);reviewDate_->setDate(loadedDate_);}reviewText_->setEnabled(false);for(auto button:moodGroup_->buttons())button->setEnabled(false);reviewError_->setText(result.error.message);reviewError_->show();saveReview_->setEnabled(false);return;}
+ reviewText_->setEnabled(true);for(auto button:moodGroup_->buttons())button->setEnabled(true);loadingReview_=true;loadedDate_=date;if(reviewText_->toPlainText()!=result.value.content)reviewText_->setPlainText(result.value.content);moodGroup_->setExclusive(false);for(auto button:moodGroup_->buttons())button->setChecked(moodGroup_->id(button)==result.value.mood);moodGroup_->setExclusive(true);loadingReview_=false;reviewDirty_=false;saveReview_->setText(result.value.content.isEmpty()&&result.value.mood==-1?QStringLiteral("保存总结"):QStringLiteral("已保存"));saveReview_->setEnabled(false);reviewError_->hide();
 }
-
-void StatisticsPage::refresh()
-{
-    refreshView();
-    auto table = qobject_cast<QTableWidget*>(component("statistics.table"));
-    if (!table)
-        return;
-
-    const auto result = services_.statistics();
-    if (!result.ok) {
-        showResult({false, result.error});
-        table->setRowCount(0);
-        return;
-    }
-
-    const auto history = result.value.history;
-    table->setRowCount(history.size());
-    for (int row = 0; row < history.size(); ++row) {
-        const auto& item = history[row];
-        const auto& session = item.session;
-        const auto date = session.endedAtUtc
-                              ? session.endedAtUtc->toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm"))
-                              : QStringLiteral("进行中");
-        auto task = session.taskTitleSnapshot.isEmpty() ? QStringLiteral("自由专注")
-                                                         : session.taskTitleSnapshot;
-        table->setItem(row, 0, new QTableWidgetItem(date));
-        table->setItem(row, 1, new QTableWidgetItem(task));
-        table->setItem(row, 2, new QTableWidgetItem(
-                                   QStringLiteral("%1 分钟").arg(session.elapsedSeconds / 60)));
-        const bool pending = session.status == SessionStatus::Completed
-                             && session.rewardState == RewardState::Pending;
-        table->setItem(row, 3, new QTableWidgetItem(
-            pending ? QStringLiteral("待结算") : sessionStatusText(session.status)));
-        table->setItem(row, 4, new QTableWidgetItem(
-            pending ? QStringLiteral("待结算") : QString::number(item.coins)));
-    }
-    table->resizeRowsToContents();
+bool StatisticsPage::saveReviewIfDirty(){if(!reviewDirty_)return true;DailyReview review{loadedDate_,reviewText_->toPlainText(),moodGroup_->checkedId()};auto saved=services_.saveDailyReview(review);if(!saved.ok){reviewError_->setText(saved.error.message);reviewError_->show();return false;}reviewDirty_=false;saveReview_->setText(QStringLiteral("已保存"));saveReview_->setEnabled(false);reviewError_->hide();return true;}
+void StatisticsPage::renderCategories(const StatisticsSnapshot& snapshot){
+ for(int i=0;i<4;++i){CategoryStatistics category;category.category=i==3?-1:i;for(const auto& value:snapshot.categories)if(value.category==category.category)category=value;
+  if(i==3){int count=0;for(const auto& entry:snapshot.history)if(!entry.session.taskId&&entry.session.status==SessionStatus::Completed)++count;categoryTasks_[i]->setText(QStringLiteral("完成专注 %1 次").arg(count));categoryProgress_[i]->setStyleSheet("QProgressBar{border:0;background:transparent;}QProgressBar::chunk{background:transparent;}");categoryProgress_[i]->setValue(0);}
+  else {categoryTasks_[i]->setText(QStringLiteral("任务 %1 · 已完成 %2").arg(category.tasks.total).arg(category.tasks.completed));categoryProgress_[i]->setValue(category.tasks.total?category.tasks.completed*100/category.tasks.total:0);}
+  categoryToday_[i]->setText(QStringLiteral("%1 分钟").arg(category.todaySeconds/60));categoryToday_[i]->setToolTip(QStringLiteral("今日专注时长"));categoryTotal_[i]->setText(QStringLiteral("累计 %1 分钟").arg(category.totalSeconds/60));
+ }
 }
-
-void StatisticsPage::revealHistory()
-{
-    if (auto area = qobject_cast<QScrollArea*>(parentWidget()->parentWidget()))
-        area->ensureWidgetVisible(component("statistics.table"));
+void StatisticsPage::renderHistory(const QVector<SessionHistoryRow>& history){auto rows=component("statistics.table");auto layout=rows->layout();clearRows(layout);layout->setAlignment(Qt::AlignTop);int count=0;
+ for(const auto& entry:history){const auto date=entry.session.endedLocalDate;if(historyPeriod_->currentIndex()==1&&date!=QDate::currentDate())continue;if(historyPeriod_->currentIndex()==2&&(!date||*date<QDate::currentDate().addDays(-6)||*date>QDate::currentDate()))continue;layout->addWidget(createFocusHistoryItem(entry,"statistics_history_",rows));++count;}
+ if(!count){auto state=new StateView(rows);state->setState(":/fg/UI_ASSETS/states/state_empty_history.svg",QStringLiteral("还没有专注记录"));layout->addWidget(state);}
 }
+void StatisticsPage::refresh(){refreshView();const auto result=services_.statistics();if(result.ok){renderCategories(result.value);renderHistory(result.value.history);}else{auto rows=component("statistics.table");clearRows(rows->layout());auto error=new QLabel(result.error.message,rows);error->setProperty("role","error");error->setWordWrap(true);rows->layout()->addWidget(error);}if(!reviewDirty_)loadReview(reviewDate_->date());}
+void StatisticsPage::revealHistory(){if(auto viewport=parentWidget())if(auto area=qobject_cast<QScrollArea*>(viewport->parentWidget()))area->ensureWidgetVisible(component("statistics.history"));}
 }

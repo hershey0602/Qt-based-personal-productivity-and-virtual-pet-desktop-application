@@ -7,6 +7,7 @@ enum class ButtonRole { Primary, Outline, Danger, Soft, Yellow, Quiet, Icon };
 FG_UI_EXPORT QFrame* createCard(const QString& componentId,QWidget* parent=nullptr);
 FG_UI_EXPORT QPushButton* createButton(const QString& componentId,const QString& text,ButtonRole role,QWidget* parent=nullptr);
 FG_UI_EXPORT void setSmallButton(QPushButton& button);
+FG_UI_EXPORT QFrame* createFocusHistoryItem(const SessionHistoryRow& entry,const QString& prefix,QWidget* parent=nullptr);
 FG_UI_EXPORT QString objectId(QString id);
 class FG_UI_EXPORT ElidedLabel : public QLabel {
 public:

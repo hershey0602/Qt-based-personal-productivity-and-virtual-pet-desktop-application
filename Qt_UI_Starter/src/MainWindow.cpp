@@ -51,6 +51,7 @@ void MainWindow::closeEvent(QCloseEvent* event){
   });
   if(dialog.exec()!=QDialog::Accepted){event->ignore();return;}
  }
+ if(!static_cast<StatisticsPage*>(pages_[4])->saveReviewIfDirty()){navigate(PageId::Statistics);event->ignore();return;}
  event->accept();
 }
 }

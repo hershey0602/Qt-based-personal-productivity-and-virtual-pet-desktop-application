@@ -18,6 +18,18 @@ Toast::Toast(QWidget* parent):QLabel(parent){setObjectName("app_notice");setWord
 void Toast::showMessage(const QString& message,NoticeLevel level){setText(message);setProperty("role",level==NoticeLevel::Error?"toastError":"toast");style()->unpolish(this);style()->polish(this);show();timer_.start();}
 QPushButton* createButton(const QString& id,const QString& text,ButtonRole role,QWidget* p){auto b=new QPushButton(text,p);b->setObjectName(objectId(id));const QStringList roles={"primary","outline","danger","soft","yellow","quiet","icon"};b->setProperty("role",roles[int(role)]);b->setMinimumHeight(40);b->setCursor(Qt::PointingHandCursor);return b;}
 void setSmallButton(QPushButton& b){b.setProperty("size","small");b.setFixedHeight(30);}
+
+QFrame* createFocusHistoryItem(const SessionHistoryRow& entry,const QString& prefix,QWidget* parent){
+ const auto& session=entry.session;auto card=new QFrame(parent);const auto id=prefix+session.sessionId;card->setObjectName(id);card->setProperty("role","focusEntry");card->setFixedHeight(88);card->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
+ card->setStyleSheet("QFrame[role=\"focusEntry\"] { background:#F5F8EF; border:1px solid #DEE8D6; border-radius:14px; } QLabel { background:transparent; border:none; }");
+ auto box=new QVBoxLayout(card);box->setContentsMargins(14,10,14,10);box->setSpacing(6);auto top=new QHBoxLayout;top->setSpacing(8);
+ auto title=new ElidedLabel(session.taskTitleSnapshot.isEmpty()?QStringLiteral("自由专注"):session.taskTitleSnapshot,card);title->setObjectName(id+"_title");auto font=title->font();font.setBold(true);font.setPixelSize(14);title->setFont(font);title->setMinimumWidth(0);top->addWidget(title,1);
+ auto duration=new QLabel(QStringLiteral("%1 分钟").arg(session.elapsedSeconds/60),card);duration->setObjectName(id+"_duration");duration->setStyleSheet("color:#537E50;font-weight:700;font-size:14px;");top->addWidget(duration);box->addLayout(top);
+ auto lower=new QHBoxLayout;lower->setSpacing(6);const auto end=session.endedAtUtc.value_or(session.startedAtUtc).toLocalTime();
+ auto time=new ElidedLabel(end.toString("MM-dd")+"  "+session.startedAtUtc.toLocalTime().toString("HH:mm")+" – "+end.toString("HH:mm"),card);time->setObjectName(id+"_time");time->setStyleSheet("color:#8A9683;font-size:11px;");lower->addWidget(time,1);
+ bool pending=session.status==SessionStatus::Completed&&session.rewardState==RewardState::Pending;
+ auto status=new QLabel(pending?QStringLiteral("待结算"):session.status==SessionStatus::Abandoned?QStringLiteral("已中断"):entry.coins>0?QStringLiteral("已完成 · +%1 金币").arg(entry.coins):QStringLiteral("已完成"),card);status->setObjectName(id+"_status");status->setStyleSheet(pending?"background:#FFF1D0;color:#98722D;border-radius:8px;padding:3px 7px;font-size:11px;":"background:#E6F0DF;color:#56804D;border-radius:8px;padding:3px 7px;font-size:11px;");status->setFixedHeight(24);lower->addWidget(status);box->addLayout(lower);return card;
+}
 void TimerRing::setSnapshot(const FocusSnapshot& s){snapshot_=s;update();}
 void TimerRing::paintEvent(QPaintEvent*) {
  QPainter painter(this);painter.setRenderHint(QPainter::Antialiasing);

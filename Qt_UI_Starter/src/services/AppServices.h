@@ -12,6 +12,8 @@ OperationResult setTaskDone(TaskId id, bool completed);
 OperationResult softDeleteTask(TaskId id);
 Result<QVector<Task>> todayTasks() const;
 Result<StatisticsSnapshot> statistics() const;
+Result<DailyReview> dailyReview(const QDate& date) const;
+OperationResult saveDailyReview(const DailyReview& review);
 FocusSnapshot focus() const;
 std::optional<CompletionResult> lastCompletion() const;
 OperationResult configureFocus(const FocusConfig& config);

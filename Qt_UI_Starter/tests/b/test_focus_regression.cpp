@@ -302,9 +302,8 @@ private slots:
         QCOMPARE(notices.count(), 2);
         QCOMPARE(f.repository.completionAttempts, writes);
         StatisticsPage statistics(f.services);
-        auto table = qobject_cast<QTableWidget*>(statistics.component("statistics.table"));
-        QCOMPARE(table->item(0, 3)->text(), QStringLiteral("待结算"));
-        QCOMPARE(table->item(0, 4)->text(), QStringLiteral("待结算"));
+        auto status=statistics.findChild<QLabel*>("statistics_history_"+start.value+"_status");
+        QVERIFY(status);QCOMPARE(status->text(),QStringLiteral("待结算"));
         QCOMPARE(f.statistics.statistics().value.totalSeconds, qint64(1500));
         f.rewards.fail = false;
         QVERIFY(f.services.retryFocusCompletion(start.value).ok);
@@ -315,8 +314,8 @@ private slots:
         QCOMPARE(f.repository.session(start.value).value->endedAtUtc.value(), ended);
         QCOMPARE(f.repository.session(start.value).value->endedLocalDate.value(), date);
         statistics.refresh();
-        QCOMPARE(table->item(0, 3)->text(), QStringLiteral("已完成"));
-        QCOMPARE(table->item(0, 4)->text(), QStringLiteral("20"));
+        QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+        status=statistics.findChild<QLabel*>("statistics_history_"+start.value+"_status");QVERIFY(status);QVERIFY(status->text().contains(QStringLiteral("已完成")));QVERIFY(status->text().contains(QStringLiteral("20 金币")));
     }
     void synchronousTaskFailuresDoNotEmitErrorsOrRefresh()
     {
@@ -886,13 +885,13 @@ private slots:
         const auto start = f.focus.start(); QVERIFY(start.ok);
         reachEnd(f.focus);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-        auto row = history->findChild<QLabel*>("focus_history_" + start.value); QVERIFY(row);
+        auto row = history->findChild<QLabel*>("focus_history_" + start.value + "_title"); QVERIFY(row);
         QVERIFY(row->text().contains(QStringLiteral("自由专注")));
-        QVERIFY(row->text().contains(QStringLiteral("待结算")));
+        QVERIFY(history->findChild<QLabel*>("focus_history_"+start.value+"_status")->text().contains(QStringLiteral("待结算")));
         f.rewards.fail = false;
         QVERIFY(f.services.retryFocusCompletion(start.value).ok);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-        row = history->findChild<QLabel*>("focus_history_" + start.value); QVERIFY(row);
+        row = history->findChild<QLabel*>("focus_history_" + start.value + "_status"); QVERIFY(row);
         QVERIFY(row->text().contains(QStringLiteral("20 金币")));
         window.navigate(PageId::Focus);
         const auto output = qEnvironmentVariable("FG_B_EVIDENCE",

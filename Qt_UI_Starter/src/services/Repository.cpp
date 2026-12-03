@@ -198,8 +198,8 @@ OperationResult Repository::insertRunningSession(const FocusSession& value)
     QSqlQuery query(m_database);
     query.prepare(QStringLiteral(
         "INSERT INTO sessions(session_id,task_id,task_title_snapshot,mode,planned_seconds,elapsed_seconds,"
-        "started_at_utc,updated_at_utc,status,reward_state) "
-        "VALUES(:id,:task,:title,:mode,:planned,:elapsed,:started,:updated,:status,:reward)"));
+        "started_at_utc,updated_at_utc,status,reward_state,task_category_snapshot) "
+        "VALUES(:id,:task,:title,:mode,:planned,:elapsed,:started,:updated,:status,:reward,(SELECT category FROM tasks WHERE id=:task))"));
     query.bindValue(":id", value.sessionId);
     query.bindValue(":task", value.taskId ? QVariant(*value.taskId) : QVariant());
     query.bindValue(":title", value.taskTitleSnapshot.isNull()
@@ -346,6 +346,23 @@ OperationResult Repository::recoverInterruptedSessions(const QDateTime& recovere
     return {true, {}};
 }
 
+Result<DailyReview> Repository::dailyReview(const QDate& date) const
+{
+    QString diagnostic;if(!ready(&diagnostic))return {false,{},error(AppErrorCode::Persistence,QStringLiteral("数据库未打开"),diagnostic)};
+    if(!date.isValid())return {false,{},error(AppErrorCode::Validation,QStringLiteral("请选择有效日期"))};
+    QSqlQuery query(m_database);query.prepare("SELECT content,mood FROM daily_reviews WHERE review_date=:date");query.bindValue(":date",date.toString(Qt::ISODate));
+    if(!query.exec())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("每日总结读取失败"),query.lastError().text())};
+    DailyReview review{date,{},-1};if(query.next()){review.content=query.value(0).toString();review.mood=query.value(1).toInt();}return {true,review,{}};
+}
+OperationResult Repository::saveDailyReview(const DailyReview& review)
+{
+    QString diagnostic;if(!ready(&diagnostic))return failure(AppErrorCode::Persistence,QStringLiteral("数据库未打开"),diagnostic);
+    if(!review.date.isValid()||review.content.size()>3000||review.mood< -1||review.mood>4)return failure(AppErrorCode::Validation,QStringLiteral("请检查日期、心情和总结内容（最多3000字）"));
+    QSqlQuery query(m_database);query.prepare("INSERT INTO daily_reviews(review_date,content,mood,updated_at_utc) VALUES(:date,:content,:mood,:updated) ON CONFLICT(review_date) DO UPDATE SET content=excluded.content,mood=excluded.mood,updated_at_utc=excluded.updated_at_utc");
+    query.bindValue(":date",review.date.toString(Qt::ISODate));query.bindValue(":content",review.content.isNull()?QStringLiteral(""):review.content);query.bindValue(":mood",review.mood);query.bindValue(":updated",timestamp(QDateTime::currentDateTimeUtc()));
+    if(!query.exec())return failure(AppErrorCode::Persistence,QStringLiteral("总结保存失败，请重试"),query.lastError().text());return {true,{}};
+}
+
 Result<StatisticsSnapshot> Repository::statistics(const QDate& anchorDate) const
 {
     QString diagnostic;
@@ -374,6 +391,19 @@ Result<StatisticsSnapshot> Repository::statistics(const QDate& anchorDate) const
     const auto counts = taskCounts();
     if (!counts.ok) return {false, {}, counts.error};
     snapshot.tasks = counts.value;
+    for(int category=0;category<4;++category){
+        CategoryStatistics item;item.category=category==3?-1:category;
+        if(category<3){
+            QSqlQuery taskQuery(m_database);taskQuery.prepare("SELECT COUNT(*),COALESCE(SUM(completed),0) FROM tasks WHERE deleted=0 AND category=:category");taskQuery.bindValue(":category",category);
+            if(!taskQuery.exec()||!taskQuery.next())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("分类任务统计读取失败"),taskQuery.lastError().text())};
+            item.tasks={taskQuery.value(0).toLongLong(),taskQuery.value(1).toLongLong()};
+        }
+        QSqlQuery focusQuery(m_database);
+        focusQuery.prepare("SELECT COALESCE(SUM(CASE WHEN ended_local_date=:today THEN elapsed_seconds ELSE 0 END),0),COALESCE(SUM(elapsed_seconds),0) FROM sessions WHERE status=2 AND ended_local_date<=:today AND COALESCE(task_category_snapshot,-1)=:category");
+        focusQuery.bindValue(":today",anchorDate.toString(Qt::ISODate));focusQuery.bindValue(":category",item.category);
+        if(!focusQuery.exec()||!focusQuery.next())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("分类专注统计读取失败"),focusQuery.lastError().text())};
+        item.todaySeconds=focusQuery.value(0).toLongLong();item.totalSeconds=focusQuery.value(1).toLongLong();snapshot.categories<<item;
+    }
     QSqlQuery history(m_database);
     if (!history.exec("SELECT s.session_id,s.task_id,s.task_title_snapshot,s.mode,s.planned_seconds,s.elapsed_seconds,s.started_at_utc,s.ended_at_utc,s.ended_local_date,s.updated_at_utc,s.status,s.reward_state,COALESCE(l.delta,0) FROM sessions s LEFT JOIN coin_ledger l ON l.session_id=s.session_id AND l.reason='focus_reward' WHERE s.status IN(2,3) ORDER BY s.ended_at_utc DESC"))
         return {false, {}, error(AppErrorCode::Persistence, QStringLiteral("专注历史读取失败"), history.lastError().text())};

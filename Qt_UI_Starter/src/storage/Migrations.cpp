@@ -101,7 +101,8 @@ bool Migrations::apply(QSqlDatabase& database, QString* diagnostic)
         QStringLiteral(
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_focus_reward ON coin_ledger(session_id)"
             " WHERE reason='focus_reward'"),
-        QStringLiteral("PRAGMA user_version=1")
+        QStringLiteral("CREATE TABLE IF NOT EXISTS daily_reviews (review_date TEXT PRIMARY KEY NOT NULL,content TEXT NOT NULL DEFAULT '' CHECK(length(content)<=3000),mood INTEGER NOT NULL DEFAULT -1 CHECK(mood BETWEEN -1 AND 4),updated_at_utc TEXT NOT NULL)"),
+        QStringLiteral("PRAGMA user_version=2")
     };
 
     for (const QString& statement : statements) {
@@ -110,6 +111,13 @@ bool Migrations::apply(QSqlDatabase& database, QString* diagnostic)
             return false;
         }
     }
+    QSqlQuery columns(database);
+    bool hasCategory=false;
+    if(!columns.exec("PRAGMA table_info(sessions)")){if(diagnostic)*diagnostic=columns.lastError().text();database.rollback();return false;}
+    while(columns.next())if(columns.value(1).toString()=="task_category_snapshot")hasCategory=true;
+    columns.finish();
+    if(!hasCategory && (!exec(database,QStringLiteral("ALTER TABLE sessions ADD COLUMN task_category_snapshot INTEGER CHECK(task_category_snapshot BETWEEN 0 AND 2)"),diagnostic)
+       || !exec(database,QStringLiteral("UPDATE sessions SET task_category_snapshot=(SELECT category FROM tasks WHERE tasks.id=sessions.task_id)"),diagnostic))){database.rollback();return false;}
     if (!database.commit()) {
         if (diagnostic) *diagnostic = database.lastError().text();
         database.rollback();

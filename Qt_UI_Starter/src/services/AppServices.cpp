@@ -25,6 +25,8 @@ OperationResult AppServices::setTaskDone(TaskId id,bool done){return tasks_.setT
 OperationResult AppServices::softDeleteTask(TaskId id){return tasks_.softDeleteTask(id);}
 Result<QVector<Task>> AppServices::todayTasks()const{return statistics_.todayTasks();}
 Result<StatisticsSnapshot> AppServices::statistics()const{return statistics_.statistics();}
+Result<DailyReview> AppServices::dailyReview(const QDate& date)const{return statistics_.dailyReview(date);}
+OperationResult AppServices::saveDailyReview(const DailyReview& review){return statistics_.saveDailyReview(review);}
 FocusSnapshot AppServices::focus()const{return focus_.snapshot();}
 std::optional<CompletionResult> AppServices::lastCompletion()const{return focus_.lastCompletion();}
 OperationResult AppServices::configureFocus(const FocusConfig& c){return focus_.configure(c);}

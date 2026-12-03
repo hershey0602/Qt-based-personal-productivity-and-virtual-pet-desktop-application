@@ -267,7 +267,9 @@
         },
         {
           "id": "statistics.table",
-          "kind": "table",
+          "kind": "v",
+          "children": [],
+          "gap": 10,
           "minH": 90
         }
       ],

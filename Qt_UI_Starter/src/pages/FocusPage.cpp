@@ -91,6 +91,10 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
                 const auto id = combo->itemData(index).toLongLong();
                 showResult(services_.preselectFocusTask(id));
             });
+    auto history=component("focus.historyRows");
+    auto historyLayout=qobject_cast<QVBoxLayout*>(component("focus.todayHistory")->layout());
+    historyLayout->removeWidget(history);auto historyScroll=new QScrollArea;
+    historyScroll->setObjectName("focus_historyScroll");historyScroll->setFrameShape(QFrame::NoFrame);historyScroll->setWidgetResizable(true);historyScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);historyScroll->setMinimumHeight(150);historyScroll->setMaximumHeight(300);historyScroll->setWidget(history);historyLayout->insertWidget(1,historyScroll,1);
     refresh();
 }
 
@@ -208,8 +212,7 @@ void FocusPage::refreshTodayHistory()
     if (!container || !container->layout())
         return;
     while (auto item = container->layout()->takeAt(0)) {
-        if (auto widget = item->widget())
-            widget->deleteLater();
+        if (auto widget = item->widget()){widget->hide();widget->deleteLater();}
         delete item;
     }
     const auto result = services_.statistics();
@@ -220,26 +223,14 @@ void FocusPage::refreshTodayHistory()
         container->layout()->addWidget(error);
         return;
     }
+    container->layout()->setAlignment(Qt::AlignTop);
     bool hasHistory = false;
     for (const auto& entry : result.value.history) {
         const auto& session = entry.session;
         if (session.endedLocalDate != QDate::currentDate())
             continue;
         hasHistory = true;
-        const auto title = session.taskTitleSnapshot.isEmpty()
-            ? QStringLiteral("自由专注") : session.taskTitleSnapshot;
-        const auto status = session.status == SessionStatus::Abandoned
-            ? QStringLiteral("已放弃")
-            : session.rewardState == RewardState::Pending ? QStringLiteral("待结算")
-                                                         : QStringLiteral("%1 金币").arg(entry.coins);
-        const auto time = session.endedAtUtc
-            ? session.endedAtUtc->toLocalTime().toString("HH:mm") : QString();
-        auto row = new QLabel(QStringLiteral("%1\n%2 · %3 分钟 · %4")
-                                  .arg(title, time).arg(session.elapsedSeconds / 60).arg(status),
-                              container);
-        row->setObjectName(QStringLiteral("focus_history_%1").arg(session.sessionId));
-        row->setWordWrap(true);
-        row->setProperty("role", "body");
+        auto row=createFocusHistoryItem(entry,"focus_history_",container);
         container->layout()->addWidget(row);
     }
     if (!hasHistory) {

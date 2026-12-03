@@ -7,6 +7,8 @@ public:
  explicit StatisticsService(IRepository& repository, QObject* parent=nullptr);
 Result<StatisticsSnapshot> statistics() const override;
 Result<QVector<Task>> todayTasks() const override;
+Result<DailyReview> dailyReview(const QDate& date) const override;
+OperationResult saveDailyReview(const DailyReview& review) override;
 private:
  IRepository& repository_;
 };
