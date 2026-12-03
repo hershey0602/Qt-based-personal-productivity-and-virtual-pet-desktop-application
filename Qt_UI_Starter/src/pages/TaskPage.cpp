@@ -40,8 +40,11 @@ QString dueText(const std::optional<QDateTime>& dueAtUtc)
 void clearLayout(QLayout* layout)
 {
     while (auto item = layout->takeAt(0)) {
-        if (auto widget = item->widget())
+        if (auto child = item->layout()) clearLayout(child);
+        if (auto widget = item->widget()) {
+            widget->hide();
             widget->deleteLater();
+        }
         delete item;
     }
 }
@@ -118,34 +121,39 @@ void TaskPage::renderRows(const QVector<Task>& tasks)
     if (!container || !container->layout())
         return;
     clearLayout(container->layout());
+    container->layout()->setAlignment(Qt::AlignTop);
 
     for (const auto& task : tasks) {
         auto row = new TaskRow(container);
+        row->setFixedHeight(88);
+        row->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         row->setObjectName(QStringLiteral("task_row_%1").arg(task.id));
         row->select = [this, id = task.id] { selectTask(id); };
         row->setProperty("role", selectedTaskId_ && *selectedTaskId_ == task.id
                                    ? "taskSelected"
                                    : task.completed ? "taskDone" : "taskRow");
         row->setProperty("selected", selectedTaskId_ && *selectedTaskId_ == task.id);
-        auto layout = new QHBoxLayout(row);
-        layout->setContentsMargins(0, 8, 0, 8);
-        layout->setSpacing(10);
+        auto layout = new QVBoxLayout(row);
+        layout->setContentsMargins(12, 10, 12, 10);
+        layout->setSpacing(6);
 
-        auto text = new QVBoxLayout;
+        auto line = new QHBoxLayout;
+        line->setSpacing(8);
         auto title = createButton(QStringLiteral("task.select.%1").arg(task.id),
                                   task.title, ButtonRole::Quiet, row);
-        title->setMinimumHeight(30);
-        title->setMaximumHeight(60);
+        title->setFixedHeight(32);
+        title->setMinimumWidth(0);
+        title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+        title->setToolTip(task.title);
+        title->setStyleSheet("QPushButton { border: none; background: transparent; text-align: left; padding: 0; font-weight: 600; }");
         title->setProperty("role", task.completed ? "taskDone" : "taskTitle");
-        auto meta = new QLabel(QStringLiteral("%1 · 优先级 %2 · 截止 %3")
+        auto meta = new ElidedLabel(QStringLiteral("%1 · 优先级 %2 · 截止 %3")
                                    .arg(categoryText(task.category), priorityText(task.priority),
                                         dueText(task.dueAtUtc)),
                                row);
         meta->setProperty("role", "muted");
         meta->setAttribute(Qt::WA_TransparentForMouseEvents);
-        text->addWidget(title);
-        text->addWidget(meta);
-        layout->addLayout(text, 1);
+        line->addWidget(title, 1);
 
         auto edit = createButton(QStringLiteral("task.edit.%1").arg(task.id),
                                  QStringLiteral("编辑"), ButtonRole::Quiet, row);
@@ -156,10 +164,13 @@ void TaskPage::renderRows(const QVector<Task>& tasks)
         setSmallButton(*edit);
         setSmallButton(*focus);
         setSmallButton(*remove);
+        for(auto button : {edit, focus, remove}) button->setFixedWidth(52);
         focus->setEnabled(!task.completed);
-        layout->addWidget(edit);
-        layout->addWidget(focus);
-        layout->addWidget(remove);
+        line->addWidget(edit);
+        line->addWidget(focus);
+        line->addWidget(remove);
+        layout->addLayout(line);
+        layout->addWidget(meta);
 
         connect(title, &QPushButton::clicked, this, [this, id = task.id] { selectTask(id); });
         connect(edit, &QPushButton::clicked, this, [this, id = task.id] {
@@ -189,6 +200,8 @@ void TaskPage::renderDetails()
     if (!container || !container->layout())
         return;
     clearLayout(container->layout());
+    container->layout()->setAlignment(Qt::AlignTop);
+    container->layout()->setSpacing(14);
 
     if (!selectedTaskId_) {
         auto empty = new QLabel(QStringLiteral("选择任务后在这里查看详情"), container);
@@ -210,9 +223,11 @@ void TaskPage::renderDetails()
     const auto task = *result.value;
     auto title = new QLabel(task.title, container);
     title->setWordWrap(true);
+    title->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     title->setProperty("role", "cardTitle");
     auto note = new QLabel(task.note.isEmpty() ? QStringLiteral("无备注") : task.note, container);
     note->setWordWrap(true);
+    note->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     auto fields = new QLabel(QStringLiteral("分类：%1\n优先级：%2\n状态：%3\n截止：%4")
                                  .arg(categoryText(task.category), priorityText(task.priority),
                                       task.completed ? QStringLiteral("已完成") : QStringLiteral("未完成"),
@@ -220,6 +235,7 @@ void TaskPage::renderDetails()
                              container);
     fields->setProperty("role", "body");
     fields->setWordWrap(true);
+    fields->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     container->layout()->addWidget(title);
     container->layout()->addWidget(note);
     container->layout()->addWidget(fields);
@@ -235,7 +251,9 @@ void TaskPage::renderDetails()
     actions->addWidget(edit);
     actions->addWidget(done);
     actions->addStretch();
-    container->layout()->addItem(actions);
+    auto detailsLayout = qobject_cast<QVBoxLayout*>(container->layout());
+    detailsLayout->addLayout(actions);
+    detailsLayout->addStretch();
     connect(edit, &QPushButton::clicked, this, [this, id = task.id] { emit editTaskRequested(id); });
     connect(done, &QPushButton::clicked, this, [this, id = task.id, completed = task.completed] {
         showResult(services_.setTaskDone(id, !completed));

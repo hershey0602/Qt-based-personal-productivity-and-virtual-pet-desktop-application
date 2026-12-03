@@ -1,6 +1,7 @@
 #pragma once
 #include "services/AppServices.h"
 #include <functional>
+#include <memory>
 class ShellTest;
 namespace fg { class FG_UI_EXPORT AppComposition : public QObject {
  Q_OBJECT
@@ -21,4 +22,5 @@ private:
  IMusicController* music_=nullptr;
  CompletionCoordinator* completion_=nullptr;
  bool repositoryOpened_=false;
+ std::unique_ptr<QLockFile> instanceLock_;
 }; }

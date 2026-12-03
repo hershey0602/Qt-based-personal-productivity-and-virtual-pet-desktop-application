@@ -298,13 +298,14 @@ OperationResult Repository::abandonSession(const AbandonWrite& write)
     if (!write.endedAtUtc.isValid() || !write.endedLocalDate.isValid() || write.elapsedSeconds < 0)
         return failure(AppErrorCode::Validation, QStringLiteral("放弃记录数据无效"));
     QSqlQuery query(m_database);
-    query.prepare("UPDATE sessions SET status=3,reward_state=0,elapsed_seconds=min(:elapsed,planned_seconds),ended_at_utc=:ended,ended_local_date=:date,updated_at_utc=:ended WHERE session_id=:id AND status IN(0,1) AND :elapsed<=planned_seconds");
-    query.bindValue(":elapsed", write.elapsedSeconds);
-    query.bindValue(":ended", timestamp(write.endedAtUtc));
-    query.bindValue(":date", write.endedLocalDate.toString(Qt::ISODate));
+    query.prepare("DELETE FROM sessions WHERE session_id=:id AND status IN(0,1,3) AND reward_state=0 AND NOT EXISTS(SELECT 1 FROM coin_ledger WHERE session_id=:id)");
     query.bindValue(":id", write.sessionId);
     if (!query.exec()) return failure(AppErrorCode::Persistence, QStringLiteral("放弃记录保存失败"), query.lastError().text());
-    if (!query.numRowsAffected()) return failure(AppErrorCode::StaleSession, QStringLiteral("专注记录状态已变化"));
+    if (!query.numRowsAffected()) {
+        const auto current = session(write.sessionId);
+        if (!current.ok) return {false,current.error};
+        if (current.value) return failure(AppErrorCode::StaleSession, QStringLiteral("本轮已完成，不能再放弃"));
+    }
     return {true, {}};
 }
 

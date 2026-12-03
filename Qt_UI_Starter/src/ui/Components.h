@@ -54,8 +54,7 @@ signals: void pageRequested(fg::PageId page);
 private: QVector<QPushButton*> buttons_;
 };
 class FG_UI_EXPORT TopHeader : public QFrame {
-public: explicit TopHeader(QWidget* p=nullptr); void setModelMode(ModelMode mode);
-private: QLabel* mode_;
+public: explicit TopHeader(QWidget* p=nullptr);
 };
 // Builds the frozen JSON layouts once. Page owners connect business behavior in their own files.
 class FG_UI_EXPORT LayoutPage : public QWidget {

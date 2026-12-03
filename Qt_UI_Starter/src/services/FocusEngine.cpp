@@ -161,7 +161,8 @@ OperationResult FocusEngine::resume(const SessionId& expectedSessionId)
 
 OperationResult FocusEngine::abandon(const SessionId& expectedSessionId)
 {
-    if ((snapshot_.state != FocusState::Running && snapshot_.state != FocusState::Paused)
+    if ((snapshot_.state != FocusState::Running && snapshot_.state != FocusState::Paused
+         && snapshot_.state != FocusState::SaveFailed)
         || snapshot_.sessionId != expectedSessionId)
         return fail(AppErrorCode::StaleSession, QStringLiteral("专注会话已变化"));
     if (snapshot_.config.mode != FocusMode::Rest) {
@@ -170,7 +171,14 @@ OperationResult FocusEngine::abandon(const SessionId& expectedSessionId)
                            qMin(activeSeconds(), snapshot_.plannedSeconds),
                            ended, ended.toLocalTime().date()};
         const auto saved = repository_.abandonSession(write);
-        if (!saved.ok) return saved;
+        if (!saved.ok) {
+            // An already abandoned record needs no second write. Release the
+            // in-memory timer too, including recovery by an older app instance.
+            if (saved.error.code != AppErrorCode::StaleSession) return saved;
+            const auto current = repository_.session(expectedSessionId);
+            if (!current.ok || !current.value || current.value->status != SessionStatus::Abandoned)
+                return saved;
+        }
     }
     stopTimer();
     snapshot_.state = FocusState::Idle;

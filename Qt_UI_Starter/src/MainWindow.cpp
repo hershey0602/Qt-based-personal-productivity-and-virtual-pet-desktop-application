@@ -9,7 +9,7 @@
 #include "ui/TaskEditDialog.h"
 #include "ui/ResultDialog.h"
 namespace fg {
-MainWindow::MainWindow(AppServices& s,QWidget* p):QMainWindow(p),services_(s){setWindowTitle(QStringLiteral("拾光岛 · Focus Garden"));setWindowIcon(QIcon(":/fg/UI_ASSETS/app_logo.svg"));resize(1366,820);setMinimumSize(1280,720);auto outer=new QFrame;outer->setProperty("role","outer");auto ol=new QHBoxLayout(outer);ol->setContentsMargins(12,12,12,12);ol->setSpacing(0);sidebar_=new Sidebar;ol->addWidget(sidebar_);auto right=new QWidget;auto l=new QVBoxLayout(right);l->setContentsMargins(0,0,0,0);l->setSpacing(0);auto header=new TopHeader;header->setModelMode(s.modelMode());l->addWidget(header);notice_=new Toast;l->addWidget(notice_);stack_=new QStackedWidget;stack_->setObjectName("main_pages");l->addWidget(stack_);ol->addWidget(right,1);setCentralWidget(outer);
+MainWindow::MainWindow(AppServices& s,QWidget* p):QMainWindow(p),services_(s){setWindowTitle(QStringLiteral("拾光岛 · Focus Garden"));setWindowIcon(QIcon(":/fg/UI_ASSETS/app_logo.svg"));resize(1366,820);setMinimumSize(1280,720);auto outer=new QFrame;outer->setProperty("role","outer");auto ol=new QHBoxLayout(outer);ol->setContentsMargins(12,12,12,12);ol->setSpacing(0);sidebar_=new Sidebar;ol->addWidget(sidebar_);auto right=new QWidget;auto l=new QVBoxLayout(right);l->setContentsMargins(0,0,0,0);l->setSpacing(0);auto header=new TopHeader;l->addWidget(header);notice_=new Toast;l->addWidget(notice_);stack_=new QStackedWidget;stack_->setObjectName("main_pages");l->addWidget(stack_);ol->addWidget(right,1);setCentralWidget(outer);
  auto dash=new DashboardPage(s);auto task=new TaskPage(s);auto focus=new FocusPage(s);auto pet=new PetPage(s);auto stats=new StatisticsPage(s);auto music=new MusicPage(s);auto settings=new SettingsPage(s);pages_={dash,task,focus,pet,stats,music,settings};for(auto page:pages_){auto scroll=new QScrollArea;scroll->setWidgetResizable(true);scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);scroll->setWidget(page);stack_->addWidget(scroll);}
  connect(sidebar_,&Sidebar::pageRequested,this,&MainWindow::navigate);connect(dash,&DashboardPage::navigationRequested,this,&MainWindow::navigate);connect(dash,&DashboardPage::newTaskRequested,this,&MainWindow::openNewTaskDialog);connect(dash,&DashboardPage::focusPresetRequested,this,&MainWindow::openFocusPreset);connect(dash,&DashboardPage::statisticsRequested,this,&MainWindow::showStatisticsHistory);connect(task,&TaskPage::newTaskRequested,this,&MainWindow::openNewTaskDialog);connect(task,&TaskPage::editTaskRequested,this,&MainWindow::openEditTaskDialog);connect(task,&TaskPage::deleteTaskRequested,this,&MainWindow::confirmDeleteTask);connect(task,&TaskPage::focusTaskRequested,this,&MainWindow::openFocusForTask);connect(focus,&FocusPage::statisticsRequested,this,&MainWindow::showStatisticsHistory);
  connect(&s,&AppServices::dataChanged,this,[this]{if(!refreshQueued_){refreshQueued_=true;QMetaObject::invokeMethod(this,&MainWindow::refreshAll,Qt::QueuedConnection);}});connect(&s,&AppServices::focusChanged,focus,&FocusPage::refreshTimerOnly);connect(&s,&AppServices::musicChanged,music,&MusicPage::renderMusic);connect(&s,&AppServices::preferencesChanged,settings,&SettingsPage::renderPreferences);connect(&s,&AppServices::notice,this,&MainWindow::showNotice);connect(&s,&AppServices::focusCompleted,this,&MainWindow::onFocusCompleted);connect(&s,&AppServices::petLeveled,this,&MainWindow::onPetLeveled);navigate(PageId::Dashboard);
@@ -39,21 +39,17 @@ void MainWindow::resizeEvent(QResizeEvent* event){QMainWindow::resizeEvent(event
 void MainWindow::closeEvent(QCloseEvent* event){
  QScopedValueRollback<bool> closing(closing_,true);
  const auto original=services_.focus();
- if(original.state==FocusState::Running || original.state==FocusState::Paused){
-  ConfirmDialog dialog(QStringLiteral("退出拾光岛"),QStringLiteral("当前专注尚未完成。退出将放弃本次专注，不获得金币。是否退出？"),QStringLiteral("退出"),this);
+ if(original.state==FocusState::Running || original.state==FocusState::Paused || original.state==FocusState::SaveFailed){
+  ConfirmDialog dialog(QStringLiteral("退出拾光岛"),QStringLiteral("是否放弃本轮专注并退出？确认后不保留本轮记录，也不发放金币。"),QStringLiteral("是"),this);
+  dialog.setCancelText(QStringLiteral("否"));
   const auto expectedId=original.sessionId;
   dialog.setCommitAction([this,expectedId]{
    const auto current=services_.focus();
    if(current.state==FocusState::Idle || current.state==FocusState::Completed || current.state==FocusState::RewardPending)return OperationResult{true,{}};
    if(!expectedId || current.sessionId!=expectedId)return OperationResult{false,{AppErrorCode::StaleSession,QStringLiteral("会话已改变，请重新确认退出"),{}}};
-   if(current.state==FocusState::SaveFailed)return services_.retryFocusCompletion(*expectedId);
    return services_.abandonFocus(*expectedId);
   });
   if(dialog.exec()!=QDialog::Accepted){event->ignore();return;}
- } else if(original.state==FocusState::SaveFailed){
-  if(!original.sessionId){showNotice(QStringLiteral("专注记录保存失败，请先重试保存"),NoticeLevel::Error);event->ignore();return;}
-  const auto saved=services_.retryFocusCompletion(*original.sessionId);
-  if(!saved.ok){showNotice(saved.error.message,NoticeLevel::Error);event->ignore();return;}
  }
  event->accept();
 }

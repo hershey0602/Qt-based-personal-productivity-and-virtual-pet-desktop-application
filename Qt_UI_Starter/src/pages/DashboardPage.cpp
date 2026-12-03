@@ -22,6 +22,29 @@ DashboardPage::DashboardPage(AppServices& services, QWidget* parent)
         if (renderedDate_ != QDate::currentDate()) refresh();
     });
     dayCheck->start();
+    component("dashboard.todayTasks.heading")->hide();
+    auto tabs = new QWidget;
+    auto tabsLayout = new QHBoxLayout(tabs);
+    tabsLayout->setContentsMargins(0,0,0,0);
+    auto all = createButton("dashboard.filterAll", QStringLiteral("所有事项"), ButtonRole::Outline, tabs);
+    auto today = createButton("dashboard.filterToday", QStringLiteral("今日截止"), ButtonRole::Outline, tabs);
+    auto group = new QButtonGroup(this);
+    for(auto button : {all,today}) {
+        button->setCheckable(true);group->addButton(button);tabsLayout->addWidget(button);
+        button->setStyleSheet("QPushButton:checked { background: #e8f2df; border-color: #62965f; color: #315b35; font-weight: 600; }");
+    }
+    tabsLayout->addStretch();all->setChecked(true);
+    auto cardLayout = qobject_cast<QVBoxLayout*>(component("dashboard.todayTasks")->layout());
+    cardLayout->insertWidget(0,tabs);
+    auto taskList = component("dashboard.todayList");
+    cardLayout->removeWidget(taskList);
+    auto scroll = new QScrollArea;
+    scroll->setObjectName("dashboard_taskScroll");scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setMinimumHeight(160);scroll->setMaximumHeight(240);scroll->setWidget(taskList);
+    cardLayout->insertWidget(2,scroll,1);
+    connect(all,&QPushButton::clicked,this,[this]{todayOnly_=false;refresh();});
+    connect(today,&QPushButton::clicked,this,[this]{todayOnly_=true;refresh();});
     refresh();
 }
 
@@ -31,6 +54,7 @@ void DashboardPage::setLabel(const QString& id, const QString& text) {
 
 void DashboardPage::renderTasks(const Result<QVector<Task>>& result) {
     auto list = qobject_cast<QVBoxLayout*>(component("dashboard.todayList")->layout());
+    list->setAlignment(Qt::AlignTop);
     while (auto item = list->takeAt(0)) {
         if (item->widget()) { item->widget()->hide(); item->widget()->deleteLater(); }
         delete item;
@@ -39,7 +63,7 @@ void DashboardPage::renderTasks(const Result<QVector<Task>>& result) {
         auto state = new StateView;
         state->setObjectName("dashboard_todayState");
         state->setState(result.ok ? ":/fg/UI_ASSETS/states/state_empty_tasks.svg" : ":/fg/UI_ASSETS/states/state_error.svg",
-                        result.ok ? QStringLiteral("今天还没有截止任务") : result.error.message);
+                        result.ok ? (todayOnly_ ? QStringLiteral("今天还没有截止事项") : QStringLiteral("还没有事项，点击新建任务开始吧")) : result.error.message);
         list->addWidget(state);
         if (!result.ok) {
             auto retry = createButton("dashboard.retryTasks", QStringLiteral("重新读取"), ButtonRole::Quiet);
@@ -48,11 +72,10 @@ void DashboardPage::renderTasks(const Result<QVector<Task>>& result) {
         }
         return;
     }
-    int count = 0;
     for (const auto& task : result.value) {
         if (task.deleted) continue;
-        if (++count > 3) break;
         auto row = new QFrame;
+        row->setFixedHeight(52);
         row->setObjectName(QString("dashboard_row%1").arg(task.id));
         row->setProperty("role", task.completed ? "taskDone" : "taskRow");
         auto line = new QHBoxLayout(row);
@@ -67,7 +90,7 @@ void DashboardPage::renderTasks(const Result<QVector<Task>>& result) {
         auto font = title->font(); font.setPixelSize(13); font.setBold(true); title->setFont(font);
         line->addWidget(title, 1);
         if (task.dueAtUtc) {
-            auto due = new QLabel(task.dueAtUtc->toLocalTime().toString("HH:mm"));
+            auto due = new QLabel(task.dueAtUtc->toLocalTime().toString("MM-dd HH:mm"));
             due->setProperty("role", "muted"); line->addWidget(due);
         }
         list->addWidget(row);
@@ -113,6 +136,10 @@ void DashboardPage::refresh() {
         setLabel("dashboard.petCoins", QStringLiteral("读取失败"));
         setLabel("dashboard.petStatus", pet.error.message);
     }
-    renderTasks(services_.todayTasks());
+    auto tasks = services_.listTasks({});
+    if(tasks.ok && todayOnly_){
+        tasks.value.erase(std::remove_if(tasks.value.begin(),tasks.value.end(),[](const Task& task){return !task.dueAtUtc || task.dueAtUtc->toLocalTime().date()!=QDate::currentDate();}),tasks.value.end());
+    }
+    renderTasks(tasks);
 }
 }

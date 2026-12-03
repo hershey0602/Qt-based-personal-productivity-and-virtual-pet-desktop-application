@@ -18,6 +18,9 @@ OperationResult AppComposition::initialize(){
  auto fail=[this](const OperationResult& error){shutdown();return error;};
  if(mode_==ModelMode::Live){
   if(directory_.isEmpty() || !QDir().mkpath(directory_))return {false,{AppErrorCode::Persistence,QStringLiteral("无法创建本地数据目录"),directory_}};
+  instanceLock_=std::make_unique<QLockFile>(QDir(QDir(directory_).canonicalPath()).filePath(".focusgarden.lock"));
+  instanceLock_->setStaleLockTime(0);
+  if(!instanceLock_->tryLock())return fail({false,{instanceLock_->error()==QLockFile::LockFailedError?AppErrorCode::ActiveSessionConflict:AppErrorCode::Persistence,QStringLiteral("拾光岛已在运行，或本地数据目录无法访问"),directory_}});
   settings=own(settingsFactory_ ? settingsFactory_(this) : new SettingsService(QDir(directory_).filePath("app.ini"),this));
   auto result=settings->load();if(!result.ok)return fail(result);
   repository_=own(repositoryFactory_ ? repositoryFactory_(this) : new Repository(this));
@@ -55,5 +58,6 @@ void AppComposition::shutdown(){
   delete object;
  }
  services_=nullptr;repository_=nullptr;music_=nullptr;completion_=nullptr;
+ instanceLock_.reset();
 }
 }

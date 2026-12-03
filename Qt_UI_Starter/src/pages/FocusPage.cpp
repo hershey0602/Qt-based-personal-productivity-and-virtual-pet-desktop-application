@@ -41,8 +41,9 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
             if (!snapshot.sessionId)
                 return;
             ConfirmDialog dialog(QStringLiteral("放弃专注"),
-                                 QStringLiteral("确定放弃本轮专注吗？放弃后不会获得金币。"),
-                                 QStringLiteral("放弃"), this);
+                                 QStringLiteral("是否放弃本轮专注？确认后不保留本轮记录，也不发放金币。"),
+                                 QStringLiteral("是"), this);
+            dialog.setCancelText(QStringLiteral("否"));
             dialog.setCommitAction([this, id = *snapshot.sessionId] {
                 const auto current = services_.focus();
                 if (current.state == FocusState::Idle && !current.sessionId)
@@ -54,8 +55,6 @@ FocusPage::FocusPage(AppServices& services, QWidget* parent)
                 if (current.state == FocusState::Completed
                     || current.state == FocusState::RewardPending)
                     return OperationResult{true, {}};
-                if (current.state == FocusState::SaveFailed)
-                    return services_.retryFocusCompletion(id);
                 return services_.abandonFocus(id);
             });
             dialog.exec();
@@ -165,7 +164,8 @@ void FocusPage::refreshTimerOnly(fg::FocusSnapshot snapshot)
                               : i == 1 ? snapshot.state == FocusState::Running
                               : i == 2 ? snapshot.state == FocusState::Paused
                                         : snapshot.state == FocusState::Running
-                                              || snapshot.state == FocusState::Paused;
+                                              || snapshot.state == FocusState::Paused
+                                              || snapshot.state == FocusState::SaveFailed;
             widget->setEnabled(enabled);
         }
     }

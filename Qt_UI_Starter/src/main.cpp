@@ -4,7 +4,9 @@
 int main(int argc,char** argv){
  QApplication app(argc,argv);app.setOrganizationName("FocusGardenStudentTeam");app.setApplicationName("FocusGarden");app.setApplicationVersion("0.1.0");fg::registerMetaTypes();
  QFont font("Microsoft YaHei");font.setPixelSize(14);app.setFont(font);QFile qss(":/fg/main.qss");if(qss.open(QIODevice::ReadOnly))app.setStyleSheet(QString::fromUtf8(qss.readAll()));
- auto composition=new fg::AppComposition(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),app.arguments().contains("--live")?fg::ModelMode::Live:fg::ModelMode::Demo,&app);auto initialized=composition->initialize();if(!initialized.ok){QMessageBox::critical(nullptr,QStringLiteral("拾光岛"),initialized.error.message);return 1;}
+ QTemporaryDir captureData;
+ const auto dataDirectory=app.arguments().contains("--capture")?captureData.path():QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+ auto composition=new fg::AppComposition(dataDirectory,app.arguments().contains("--live")?fg::ModelMode::Live:fg::ModelMode::Demo,&app);auto initialized=composition->initialize();if(!initialized.ok){QMessageBox::critical(nullptr,QStringLiteral("拾光岛"),initialized.error.message);return 1;}
  int code=0;
  {fg::MainWindow window(composition->services());
  QObject::connect(&window,&fg::MainWindow::pageActivated,composition,[composition](fg::PageId page){if(page==fg::PageId::Focus)composition->retryPendingCompletions();});

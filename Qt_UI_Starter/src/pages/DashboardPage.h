@@ -16,4 +16,5 @@ private:
  void setLabel(const QString& id, const QString& text);
  QLabel* date_ = nullptr;
  QDate renderedDate_;
+ bool todayOnly_ = false;
 }; }

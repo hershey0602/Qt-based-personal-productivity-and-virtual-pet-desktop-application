@@ -355,7 +355,7 @@ private slots:
         emit page.actionRequested("focus.abandon");
         QVERIFY(retained);
         QCOMPARE(f.focus.snapshot().state, FocusState::Idle);
-        QCOMPARE(f.repository.session(start.value).value->status, SessionStatus::Abandoned);
+        QVERIFY(!f.repository.session(start.value).value);
         QCOMPARE(f.count("coin_ledger"), 0);
         const auto next = f.focus.start(); QVERIFY(next.ok);
         QTimer::singleShot(0, [] { QApplication::activeModalWidget()->close(); });
@@ -385,6 +385,7 @@ private slots:
             dialog->findChild<QPushButton*>("confirm_submit")->click();
         });
         emit page.actionRequested("focus.abandon");
+        if(saveFails){QCOMPARE(f.repository.abandonAttempts,1);QVERIFY(!f.repository.session(start.value).value);QCOMPARE(f.focus.snapshot().state,FocusState::Idle);QCOMPARE(f.count("coin_ledger"),0);return;}
         QCOMPARE(f.repository.abandonAttempts, 0);
         const auto row = f.repository.session(start.value);
         QVERIFY(row.ok && row.value);
@@ -907,8 +908,8 @@ private slots:
         const auto abandoned = f.focus.start(); QVERIFY(abandoned.ok);
         QVERIFY(f.focus.abandon(abandoned.value).ok);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-        row = history->findChild<QLabel*>("focus_history_" + abandoned.value); QVERIFY(row);
-        QVERIFY(row->text().contains(QStringLiteral("已放弃")));
+        row = history->findChild<QLabel*>("focus_history_" + abandoned.value); QVERIFY(!row);
+        QVERIFY(!f.repository.session(abandoned.value).value);
         QVERIFY(window.close());
     }
 };
