@@ -264,7 +264,7 @@
                 {
                   "id": "focus.cheer",
                   "kind": "label",
-                  "text": "布丁：专心完成这一轮吧！",
+                  "text": "@petCheer",
                   "role": "muted"
                 },
                 {

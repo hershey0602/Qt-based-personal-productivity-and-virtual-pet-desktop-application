@@ -7,6 +7,7 @@
 #include <QSqlQuery>
 #include <QUuid>
 #include <QDate>
+#include <QRegularExpression>
 
 namespace fg {
 
@@ -426,7 +427,7 @@ PetSnapshot Repository::petSnapshotUnlocked(QString* diagnostic) const
 {
     PetSnapshot pet;
     QSqlQuery query(m_database);
-    if (!query.exec("SELECT COALESCE((SELECT SUM(delta) FROM coin_ledger),0),(SELECT cumulative_exp FROM pet_state WHERE singleton_id=1),(SELECT mood FROM pet_state WHERE singleton_id=1)")
+    if (!query.exec("SELECT COALESCE((SELECT SUM(delta) FROM coin_ledger),0),(SELECT cumulative_exp FROM pet_state WHERE singleton_id=1),(SELECT mood FROM pet_state WHERE singleton_id=1),(SELECT name FROM pet_state WHERE singleton_id=1)")
         || !query.next()) {
         if (diagnostic) *diagnostic = query.lastError().text();
         return pet;
@@ -434,8 +435,20 @@ PetSnapshot Repository::petSnapshotUnlocked(QString* diagnostic) const
     pet.coins = query.value(0).toLongLong();
     pet.cumulativeExp = query.value(1).toLongLong();
     pet.mood = query.value(2).toInt();
+    pet.name = query.value(3).toString();
     pet.level = levelForExp(pet.cumulativeExp);
     return pet;
+}
+
+Result<PetSnapshot> Repository::renamePet(const QString& input)
+{
+ QString diagnostic;if(!ready(&diagnostic))return {false,{},error(AppErrorCode::Persistence,QStringLiteral("数据库未打开"),diagnostic)};
+ const auto name=input.trimmed();if(name.isEmpty()||name.size()>20||name.contains(QRegularExpression(QStringLiteral("[\\p{Cc}\\p{Zl}\\p{Zp}]"))))return {false,{},error(AppErrorCode::Validation,QStringLiteral("名字请输入1～20个字，不能包含换行或控制字符"))};
+ if(!m_database.transaction())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("名字保存失败，请重试"),m_database.lastError().text())};
+ QSqlQuery query(m_database);query.prepare("UPDATE pet_state SET name=:name WHERE singleton_id=1");query.bindValue(":name",name);
+ if(!query.exec()||query.numRowsAffected()!=1){diagnostic=query.lastError().text();m_database.rollback();return {false,{},error(AppErrorCode::Persistence,QStringLiteral("名字保存失败，请重试"),diagnostic)};}
+ auto value=petSnapshotUnlocked(&diagnostic);if(!diagnostic.isEmpty()){m_database.rollback();return {false,{},error(AppErrorCode::Persistence,QStringLiteral("名字保存失败，请重试"),diagnostic)};}
+ if(!m_database.commit()){diagnostic=m_database.lastError().text();m_database.rollback();return {false,{},error(AppErrorCode::Persistence,QStringLiteral("名字保存失败，请重试"),diagnostic)};}return {true,value,{}};
 }
 
 Result<PetSnapshot> Repository::petSnapshot() const

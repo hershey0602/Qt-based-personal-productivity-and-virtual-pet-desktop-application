@@ -36,6 +36,7 @@ Result<FeedReceipt> feedPetAtomically(const FeedCommand& command) override;
 Result<DailyReview> dailyReview(const QDate& date) const override;
 Result<QVector<DailyReview>> dailyReviews(const QDate& month) const override;
 OperationResult saveDailyReview(const DailyReview& review) override;
+Result<PetSnapshot> renamePet(const QString& name) override;
 private:
  AppError error(AppErrorCode code, const QString& message, const QString& diagnostic = {}) const;
  OperationResult failure(AppErrorCode code, const QString& message, const QString& diagnostic = {}) const;

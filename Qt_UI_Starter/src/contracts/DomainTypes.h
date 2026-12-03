@@ -116,6 +116,7 @@ struct PetSnapshot {
  qint64 cumulativeExp=0;
  int mood=70;
  int level=1;                   // 由EXP推导，不单独持久化等级
+ QString name=QStringLiteral("布丁");
 };
 struct RewardCreditRequest { SessionId sessionId; Coins expectedCoins=0; };
 struct SettlementReceipt {

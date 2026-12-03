@@ -26,6 +26,7 @@ OperationResult resumeFocus(const SessionId& expectedSessionId);
 OperationResult abandonFocus(const SessionId& expectedSessionId);
 OperationResult retryFocusCompletion(const SessionId& sessionId);
 Result<PetSnapshot> pet() const;
+Result<PetSnapshot> renamePet(const QString& name);
 Result<FeedReceipt> feedPet();
 Preferences preferences() const;
 OperationResult savePreferences(const Preferences& preferences);

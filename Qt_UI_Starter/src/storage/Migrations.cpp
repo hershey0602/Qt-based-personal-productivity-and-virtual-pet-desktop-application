@@ -103,7 +103,7 @@ bool Migrations::apply(QSqlDatabase& database, QString* diagnostic)
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_focus_reward ON coin_ledger(session_id)"
             " WHERE reason='focus_reward'"),
         QStringLiteral("CREATE TABLE IF NOT EXISTS daily_reviews (review_date TEXT PRIMARY KEY NOT NULL,content TEXT NOT NULL DEFAULT '' CHECK(length(content)<=3000),mood INTEGER NOT NULL DEFAULT -1 CHECK(mood BETWEEN -1 AND 4),updated_at_utc TEXT NOT NULL)"),
-        QStringLiteral("PRAGMA user_version=3")
+        QStringLiteral("PRAGMA user_version=4")
     };
 
     for (const QString& statement : statements) {
@@ -125,6 +125,10 @@ bool Migrations::apply(QSqlDatabase& database, QString* diagnostic)
     if(!reviewColumns.contains("moods_mask") && (!exec(database,QStringLiteral("ALTER TABLE daily_reviews ADD COLUMN moods_mask INTEGER NOT NULL DEFAULT 0 CHECK(moods_mask BETWEEN 0 AND 31)"),diagnostic)
        || !exec(database,QStringLiteral("UPDATE daily_reviews SET moods_mask=CASE WHEN mood BETWEEN 0 AND 4 THEN (1 << mood) ELSE 0 END"),diagnostic))){database.rollback();return false;}
     if(!reviewColumns.contains("tomorrow_note") && !exec(database,QStringLiteral("ALTER TABLE daily_reviews ADD COLUMN tomorrow_note TEXT NOT NULL DEFAULT '' CHECK(length(tomorrow_note)<=500)"),diagnostic)){database.rollback();return false;}
+    QSqlQuery petInfo(database);bool hasName=false;
+    if(!petInfo.exec("PRAGMA table_info(pet_state)")){if(diagnostic)*diagnostic=petInfo.lastError().text();database.rollback();return false;}
+    while(petInfo.next())if(petInfo.value(1).toString()=="name")hasName=true;petInfo.finish();
+    if(!hasName && !exec(database,QStringLiteral("ALTER TABLE pet_state ADD COLUMN name TEXT NOT NULL DEFAULT '布丁' CHECK(length(trim(name)) BETWEEN 1 AND 20)"),diagnostic)){database.rollback();return false;}
     if (!database.commit()) {
         if (diagnostic) *diagnostic = database.lastError().text();
         database.rollback();

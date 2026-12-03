@@ -1,3 +1,6 @@
 add_executable(fg_tests_statistics test_statistics_review.cpp)
 target_link_libraries(fg_tests_statistics PRIVATE fg_ui Qt6::Test)
 add_test(NAME statistics_review COMMAND fg_tests_statistics -platform offscreen)
+add_executable(fg_tests_pet_house test_pet_house.cpp)
+target_link_libraries(fg_tests_pet_house PRIVATE fg_ui Qt6::Test)
+add_test(NAME pet_house COMMAND fg_tests_pet_house -platform offscreen)

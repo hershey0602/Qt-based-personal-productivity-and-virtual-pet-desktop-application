@@ -24,6 +24,7 @@ Result<FeedReceipt> feed() override;
  // 升到第 level 级所需累计经验：Lv.2→50、Lv.3→150、已满级（无 Lv.4）返回 0，用于隐藏进度条。
  static qint64 expThresholdForLevel(int level);
  static QString moodWord(int mood);  // 开心 / 普通 / 低落，取原型 V2.1 口径
+Result<PetSnapshot> renamePet(const QString& name) override;
 private:
  IRepository& repository_;
 };

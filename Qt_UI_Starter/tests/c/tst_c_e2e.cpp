@@ -100,7 +100,7 @@ void TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
 
   stack.window->navigate(PageId::Pet);
   QCoreApplication::processEvents();
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("20 金币"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("剩余金币：20 金币"));
 
   // 3. 界面喂食：5 币 / 10 EXP / 心情 85
   auto* button=stack.window->findChild<QPushButton*>(QStringLiteral("pet_feedButton"));
@@ -109,8 +109,8 @@ void TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
   QTest::mouseClick(button,Qt::LeftButton);
   QCoreApplication::processEvents();
 
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("5 金币"));
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_metric2_value")),QStringLiteral("10 EXP"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("剩余金币：5 金币"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_expText")),QStringLiteral("累计经验 10 / 50 EXP"));
   QVERIFY(labelText(*stack.window,QStringLiteral("pet_mood")).contains(QStringLiteral("85")));
   QCOMPARE(labelText(*stack.window,QStringLiteral("pet_feedFootnote")),
            QStringLiteral("-15 金币，+10 EXP，心情 +15"));
@@ -135,8 +135,8 @@ void TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
 
   stack.window->navigate(PageId::Pet);
   QCoreApplication::processEvents();
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("5 金币"));
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_metric2_value")),QStringLiteral("10 EXP"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("剩余金币：5 金币"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_expText")),QStringLiteral("累计经验 10 / 50 EXP"));
   QVERIFY(labelText(*stack.window,QStringLiteral("pet_mood")).contains(QStringLiteral("85")));
   QCOMPARE(labelText(*stack.window,QStringLiteral("pet_levelTag")),QStringLiteral("Lv.1"));
 
@@ -144,7 +144,7 @@ void TestCEndToEnd::fullLoop_focusToFeedAndSurvivesRestart()
   stack.completion.settle(sessionId);
   QCoreApplication::processEvents();
   QCOMPARE(stack.repo.petSnapshot().value.coins,Coins(5));
-  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("5 金币"));
+  QCOMPARE(labelText(*stack.window,QStringLiteral("pet_coins")),QStringLiteral("剩余金币：5 金币"));
 
   QVERIFY(stack.window->close());
   stack.window.reset();

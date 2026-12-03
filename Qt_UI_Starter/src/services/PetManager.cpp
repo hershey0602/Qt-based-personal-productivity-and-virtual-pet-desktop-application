@@ -61,6 +61,11 @@ Result<PetSnapshot> PetManager::pet() const
     return snapshot;
 }
 
+Result<PetSnapshot> PetManager::renamePet(const QString& name)
+{
+ auto result=repository_.renamePet(name);if(result.ok){result.value.level=levelForExp(result.value.cumulativeExp);emit petChanged(result.value);}return result;
+}
+
 Result<FeedReceipt> PetManager::feed()
 {
     // 先读一次快照：余额不足只提示，不进入写事务，三个值都不变（PET-07 / C-T01）。

@@ -74,13 +74,13 @@ void TestPetPage::defaults_showLv1ZeroCoins()
 {
  Harness h;
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.1"));
- QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("0 金币"));
- QCOMPARE(labelText(*h.page,"pet.metric1.value"),QStringLiteral("Lv.1"));
- QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("0 EXP"));
- QCOMPARE(labelText(*h.page,"pet.metric3.value"),QStringLiteral("70"));
+ QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：0 金币"));
+ QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.1"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 0 ")));
+ QVERIFY(labelText(*h.page,"pet.mood").contains(QStringLiteral("70 / 100")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：普通 · 70 / 100"));
  QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 0 / 50 EXP"));
- QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("专注获得金币，喂食帮助布丁成长。"));
+ QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QString());
 
  auto* bar=qobject_cast<QProgressBar*>(h.page->component("pet.progress"));
  QVERIFY(bar);
@@ -101,10 +101,10 @@ void TestPetPage::labels_followRepositoryValues()
  h.repo.seedPet(60,88);
  h.page->refresh();
 
- QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("32 金币"));
+ QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：32 金币"));
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.2"));
- QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("60 EXP"));
- QCOMPARE(labelText(*h.page,"pet.metric3.value"),QStringLiteral("88"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 60 ")));
+ QVERIFY(labelText(*h.page,"pet.mood").contains(QStringLiteral("88 / 100")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 88 / 100"));
  QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 60 / 150 EXP"));
 
@@ -125,8 +125,8 @@ void TestPetPage::feed_updatesLabelsAndFootnote()
  QVERIFY(button);
  QTest::mouseClick(button,Qt::LeftButton);
 
- QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("5 金币"));
- QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("10 EXP"));
+ QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：5 金币"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 10 ")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 85 / 100"));
  QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 10 / 50 EXP"));
  QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("-15 金币，+10 EXP，心情 +15"));
@@ -150,9 +150,9 @@ void TestPetPage::feed_insufficientKeepsEverything()
  QCOMPARE(result.error.message,QStringLiteral("金币不足，完成专注后再来"));
 
  h.page->refresh();
- QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("0 金币"));
- QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("0 EXP"));
- QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("专注获得金币，喂食帮助布丁成长。"));
+ QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：0 金币"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 0 ")));
+ QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QString());
  QCOMPARE(h.repo.ledgerRows(),0);
 }
 
@@ -191,7 +191,7 @@ void TestPetPage::maxLevel_hidesProgressAndKeepsFeeding()
  h.page->refresh();
 
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.3"));
- QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("已满级"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("已满级")));
  auto* bar=qobject_cast<QProgressBar*>(h.page->component("pet.progress"));
  QVERIFY(bar);
  QVERIFY(bar->isHidden());  // 满级隐藏进度条
@@ -206,15 +206,15 @@ void TestPetPage::maxLevel_hidesProgressAndKeepsFeeding()
  QVERIFY(button);
  QVERIFY2(button->isEnabled(),"Lv.3 must still be able to feed");
  QCOMPARE(button->text(),QStringLiteral("喂食（-15 金币）"));
- QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("专注获得金币，喂食帮助布丁成长。"));
+ QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QString());
 
  QTest::mouseClick(button,Qt::LeftButton);
  // 20 币 - 15 = 5；150 + 10 = 160 EXP；心情 70 + 15 = 85；等级仍 Lv.3
- QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("5 金币"));
- QCOMPARE(labelText(*h.page,"pet.metric2.value"),QStringLiteral("160 EXP"));
+ QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：5 金币"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 160 ")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 85 / 100"));
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.3"));
- QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("已满级"));
+ QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("已满级")));
  QCOMPARE(labelText(*h.page,"pet.feedFootnote"),QStringLiteral("-15 金币，+10 EXP，心情 +15"));
  QVERIFY(button->isEnabled());                      // 处理结束恢复可点
  QCOMPARE(h.repo.ledgerRows(),2);                   // 奖励行 + 一条 -15 喂食行

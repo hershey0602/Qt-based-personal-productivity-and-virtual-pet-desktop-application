@@ -110,7 +110,7 @@ private slots:
         window.navigate(PageId::Focus); capture(window, "live_focus_completed");
         window.navigate(PageId::Statistics); capture(window, "live_statistics");
         window.navigate(PageId::Pet); capture(window, "live_pet_balance");
-        QCOMPARE(window.findChild<QLabel*>("pet_coins")->text(), QStringLiteral("20 金币"));
+        QCOMPARE(window.findChild<QLabel*>("pet_coins")->text(), QStringLiteral("剩余金币：20 金币"));
         // Repeated settlement stays idempotent, including after restart.
         QVERIFY(services.retryFocusCompletion(start.value).ok);
         QCOMPARE(completion.count(), 1);

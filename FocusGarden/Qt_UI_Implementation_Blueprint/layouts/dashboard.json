@@ -19,7 +19,7 @@
             {
               "id": "dashboard.subtitle",
               "kind": "label",
-              "text": "计划今天的小目标，让布丁陪你一起进步。",
+              "text": "@dashboardPetSubtitle",
               "role": "muted"
             }
           ],
@@ -279,7 +279,7 @@
                 {
                   "id": "dashboard.petHeading",
                   "kind": "label",
-                  "text": "布丁的成长",
+                  "text": "@petGrowthTitle",
                   "role": "cardTitle"
                 },
                 {
@@ -291,7 +291,7 @@
                 {
                   "id": "dashboard.petCoins",
                   "kind": "label",
-                  "text": "@coins",
+                  "text": "@remainingCoins",
                   "role": "coin"
                 },
                 {

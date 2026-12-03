@@ -32,8 +32,9 @@ void MainWindow::onFocusCompleted(fg::CompletionResult result){
  }else showNotice(QStringLiteral("专注完成，%1 金币已到账").arg(result.coins),NoticeLevel::Success);
 }
 void MainWindow::onPetLeveled(fg::FeedReceipt receipt){
- if(QApplication::activeModalWidget() || closing_){showNotice(QStringLiteral("布丁成长到了 Lv.%1").arg(receipt.levelAfter),NoticeLevel::Success);return;}
- ResultDialog dialog(receipt,this);dialog.exec();
+ const auto pet=services_.pet();const auto name=pet.ok?pet.value.name:QStringLiteral("宠物");
+ if(QApplication::activeModalWidget() || closing_){showNotice(QStringLiteral("%1成长到了 Lv.%2").arg(name,QString::number(receipt.levelAfter)),NoticeLevel::Success);return;}
+ ResultDialog dialog(receipt,this,name);dialog.exec();
 }
 void MainWindow::showNotice(QString message,fg::NoticeLevel level){notice_->showMessage(message,level);}
 void MainWindow::resizeEvent(QResizeEvent* event){QMainWindow::resizeEvent(event);if(sidebar_)sidebar_->setCompact(width()<=1366);}

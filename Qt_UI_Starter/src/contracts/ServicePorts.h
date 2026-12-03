@@ -29,6 +29,8 @@ public:
  virtual OperationResult saveDailyReview(const DailyReview&) { return {false,{AppErrorCode::NotImplemented,QStringLiteral("当前模式无法保存总结"),{}}}; }
 
  virtual Result<PetSnapshot> petSnapshot() const = 0;
+ virtual Result<PetSnapshot> renamePet(const QString&) { return {false,{},{AppErrorCode::NotImplemented,QStringLiteral("当前模式无法重命名"),{}}}; }
+
  virtual Result<SettlementReceipt> creditRewardAtomically(const RewardCreditRequest& request) = 0;
  virtual Result<FeedReceipt> feedPetAtomically(const FeedCommand& command) = 0;
 };
@@ -113,6 +115,8 @@ public:
  using QObject::QObject;
  virtual ~IPetService() = default;
  virtual Result<PetSnapshot> pet() const = 0;
+ virtual Result<PetSnapshot> renamePet(const QString&) { return {false,{},{AppErrorCode::NotImplemented,QStringLiteral("当前模式无法重命名"),{}}}; }
+
  virtual Result<FeedReceipt> feed() = 0;
 signals:
 void petChanged(fg::PetSnapshot pet);

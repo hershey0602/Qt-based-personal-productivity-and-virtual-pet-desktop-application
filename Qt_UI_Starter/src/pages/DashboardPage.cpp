@@ -124,8 +124,10 @@ void DashboardPage::refresh() {
     const auto pet = services_.pet();
     if (pet.ok) {
         const auto& data = pet.value;
+        setLabel("dashboard.subtitle",QStringLiteral("计划今天的小目标，让%1陪你一起进步。").arg(data.name));
+        setLabel("dashboard.petHeading",QStringLiteral("%1的成长").arg(data.name));
         setLabel("dashboard.metric3.value", QStringLiteral("%1 金币").arg(data.coins));
-        setLabel("dashboard.petCoins", QStringLiteral("%1 金币").arg(data.coins));
+        setLabel("dashboard.petCoins", QStringLiteral("剩余金币：%1 金币").arg(data.coins));
         setLabel("dashboard.petStatus", QStringLiteral("Lv.%1 · 心情 %2 · 累计 %3 EXP%4")
                  .arg(data.level).arg(data.mood).arg(data.cumulativeExp)
                  .arg(data.level >= 3 ? QStringLiteral(" · 已满级") : QString()));

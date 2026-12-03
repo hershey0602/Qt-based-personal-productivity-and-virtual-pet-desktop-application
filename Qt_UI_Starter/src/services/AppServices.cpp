@@ -45,6 +45,7 @@ OperationResult AppServices::resumeFocus(const SessionId& id){return focus_.resu
 OperationResult AppServices::abandonFocus(const SessionId& id){return focus_.abandon(id);}
 OperationResult AppServices::retryFocusCompletion(const SessionId& id){return completion_.retry(id);}
 Result<PetSnapshot> AppServices::pet()const{return pet_.pet();}
+Result<PetSnapshot> AppServices::renamePet(const QString& name){return pet_.renamePet(name);}
 Result<FeedReceipt> AppServices::feedPet(){return pet_.feed();}
 Preferences AppServices::preferences()const{return settings_.preferences();}
 OperationResult AppServices::savePreferences(const Preferences& p){return settings_.savePreferences(p);}
