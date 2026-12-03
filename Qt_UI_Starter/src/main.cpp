@@ -14,7 +14,7 @@ int main(int argc,char** argv){
  int capture=app.arguments().indexOf("--capture");
  if(capture>=0&&capture+1<app.arguments().size()){
   QString directory=app.arguments()[capture+1];QDir().mkpath(directory);
-  QTimer::singleShot(250,&window,[&window,directory,&app]{QStringList keys={"dashboard","tasks","focus","pet","statistics","music","settings"};for(int i=0;i<7;++i){window.navigate(fg::PageId(i));app.processEvents();window.grab().save(directory+"/"+keys[i]+".png");}for(auto size:{QSize(1280,720),QSize(1366,768),QSize(1600,900)}){window.resize(size);window.navigate(fg::PageId::Dashboard);app.processEvents();window.grab().save(directory+QString("/dashboard_%1x%2.png").arg(size.width()).arg(size.height()));}app.exit(0);});
+  QTimer::singleShot(250,&window,[&window,directory,&app]{QStringList keys={"dashboard","tasks","focus","pet","statistics","music","settings","review"};for(int i=0;i<keys.size();++i){window.navigate(fg::PageId(i));app.processEvents();window.grab().save(directory+"/"+keys[i]+".png");}for(auto size:{QSize(1280,720),QSize(1366,768),QSize(1600,900)}){window.resize(size);window.navigate(fg::PageId::Dashboard);app.processEvents();window.grab().save(directory+QString("/dashboard_%1x%2.png").arg(size.width()).arg(size.height()));}app.exit(0);});
  }
  code=app.exec();}
  composition->shutdown();return code;

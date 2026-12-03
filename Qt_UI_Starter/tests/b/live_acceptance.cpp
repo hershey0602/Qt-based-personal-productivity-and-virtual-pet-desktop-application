@@ -80,7 +80,7 @@ private slots:
         window.showMinimized();
         QTest::qWait(1000);
         window.showNormal();
-        for (int i = 0; i < 7; ++i) window.navigate(PageId(i));
+        for (int i = 0; i < 8; ++i) window.navigate(PageId(i));
         window.navigate(PageId::Dashboard); // Completion uses A's nonmodal notification path.
         int lastMinute = -1;
         while (services.focus().state == FocusState::Running && wall.elapsed() < 1600000) {

@@ -2,6 +2,7 @@
 
 namespace fg {
 Result<DailyReview> StatisticsService::dailyReview(const QDate& date)const{return repository_.dailyReview(date);}
+Result<QVector<DailyReview>> StatisticsService::dailyReviews(const QDate& month)const{return repository_.dailyReviews(month);}
 OperationResult StatisticsService::saveDailyReview(const DailyReview& review){return repository_.saveDailyReview(review);}
 StatisticsService::StatisticsService(IRepository& repository, QObject* parent)
     : IStatisticsService(parent), repository_(repository)

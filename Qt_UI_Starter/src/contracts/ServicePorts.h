@@ -25,6 +25,7 @@ public:
  virtual OperationResult recoverInterruptedSessions(const QDateTime& recoveredAtUtc) = 0;
  virtual Result<StatisticsSnapshot> statistics(const QDate& anchorDate) const = 0;
  virtual Result<DailyReview> dailyReview(const QDate& date) const { return {true,{date,{},-1},{}}; }
+ virtual Result<QVector<DailyReview>> dailyReviews(const QDate&) const { return {true,{},{}}; }
  virtual OperationResult saveDailyReview(const DailyReview&) { return {false,{AppErrorCode::NotImplemented,QStringLiteral("当前模式无法保存总结"),{}}}; }
 
  virtual Result<PetSnapshot> petSnapshot() const = 0;
@@ -52,6 +53,7 @@ public:
  virtual ~IStatisticsService() = default;
  virtual Result<StatisticsSnapshot> statistics() const = 0;
  virtual Result<DailyReview> dailyReview(const QDate& date) const { return {true,{date,{},-1},{}}; }
+ virtual Result<QVector<DailyReview>> dailyReviews(const QDate&) const { return {true,{},{}}; }
  virtual OperationResult saveDailyReview(const DailyReview&) { return {false,{AppErrorCode::NotImplemented,QStringLiteral("当前模式无法保存总结"),{}}}; }
 
  virtual Result<QVector<Task>> todayTasks() const = 0;

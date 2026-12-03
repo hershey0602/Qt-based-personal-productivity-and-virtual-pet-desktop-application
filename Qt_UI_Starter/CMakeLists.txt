@@ -32,6 +32,7 @@ set(FG_SRC
  src/pages/FocusPage.h src/pages/FocusPage.cpp
  src/pages/PetPage.h src/pages/PetPage.cpp
  src/pages/StatisticsPage.h src/pages/StatisticsPage.cpp
+ src/pages/ReviewPage.h src/pages/ReviewPage.cpp
  src/pages/MusicPage.h src/pages/MusicPage.cpp
  src/pages/SettingsPage.h src/pages/SettingsPage.cpp
 )

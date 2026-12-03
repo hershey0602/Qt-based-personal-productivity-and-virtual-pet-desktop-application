@@ -14,7 +14,7 @@ using OperationId = QString;
 using Coins = qint64;
 
 enum class PageId : int { Dashboard=0, Tasks=1, Focus=2, Pet=3,
-                          Statistics=4, Music=5, Settings=6 };
+                          Statistics=4, Music=5, Settings=6, Review=7 };
 enum class TaskCategory : int { Study=0, Work=1, Life=2 };
 enum class TaskPriority : int { High=0, Normal=1, Low=2 };
 enum class TaskStateFilter : int { All=0, Incomplete=1, Completed=2 };
@@ -149,7 +149,7 @@ struct CompletionResult {
 struct DailyFocus { QDate date; qint64 seconds=0; };
 struct SessionHistoryRow { FocusSession session; Coins coins=0; };
 struct CategoryStatistics { int category=-1; TaskCounts tasks; qint64 todaySeconds=0; qint64 totalSeconds=0; };
-struct DailyReview { QDate date; QString content; int mood=-1; };
+struct DailyReview { QDate date; QString content; int mood=-1; int moodsMask=0; QString tomorrowNote; };
 struct StatisticsSnapshot {
  qint64 todaySeconds=0;
  qint64 totalSeconds=0;

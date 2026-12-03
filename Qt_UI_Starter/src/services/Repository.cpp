@@ -350,17 +350,28 @@ Result<DailyReview> Repository::dailyReview(const QDate& date) const
 {
     QString diagnostic;if(!ready(&diagnostic))return {false,{},error(AppErrorCode::Persistence,QStringLiteral("数据库未打开"),diagnostic)};
     if(!date.isValid())return {false,{},error(AppErrorCode::Validation,QStringLiteral("请选择有效日期"))};
-    QSqlQuery query(m_database);query.prepare("SELECT content,mood FROM daily_reviews WHERE review_date=:date");query.bindValue(":date",date.toString(Qt::ISODate));
-    if(!query.exec())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("每日总结读取失败"),query.lastError().text())};
-    DailyReview review{date,{},-1};if(query.next()){review.content=query.value(0).toString();review.mood=query.value(1).toInt();}return {true,review,{}};
+    QSqlQuery query(m_database);query.prepare("SELECT content,mood,moods_mask,tomorrow_note FROM daily_reviews WHERE review_date=:date");query.bindValue(":date",date.toString(Qt::ISODate));
+    if(!query.exec())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("每日复盘读取失败"),query.lastError().text())};
+    DailyReview review{date,{},-1};if(query.next()){review.content=query.value(0).toString();review.mood=query.value(1).toInt();review.moodsMask=query.value(2).toInt();review.tomorrowNote=query.value(3).toString();}return {true,review,{}};
+}
+Result<QVector<DailyReview>> Repository::dailyReviews(const QDate& month) const
+{
+    QString diagnostic;if(!ready(&diagnostic))return {false,{},error(AppErrorCode::Persistence,QStringLiteral("数据库未打开"),diagnostic)};
+    if(!month.isValid())return {false,{},error(AppErrorCode::Validation,QStringLiteral("请选择有效月份"))};
+    const QDate first(month.year(),month.month(),1),last=first.addMonths(1).addDays(-1);
+    QSqlQuery query(m_database);query.prepare("SELECT review_date,content,mood,moods_mask,tomorrow_note FROM daily_reviews WHERE review_date BETWEEN :first AND :last ORDER BY review_date");query.bindValue(":first",first.toString(Qt::ISODate));query.bindValue(":last",last.toString(Qt::ISODate));
+    if(!query.exec())return {false,{},error(AppErrorCode::Persistence,QStringLiteral("月度复盘读取失败"),query.lastError().text())};
+    QVector<DailyReview> rows;while(query.next()){DailyReview row;row.date=QDate::fromString(query.value(0).toString(),Qt::ISODate);row.content=query.value(1).toString();row.mood=query.value(2).toInt();row.moodsMask=query.value(3).toInt();row.tomorrowNote=query.value(4).toString();rows<<row;}return {true,rows,{}};
 }
 OperationResult Repository::saveDailyReview(const DailyReview& review)
 {
     QString diagnostic;if(!ready(&diagnostic))return failure(AppErrorCode::Persistence,QStringLiteral("数据库未打开"),diagnostic);
-    if(!review.date.isValid()||review.content.size()>3000||review.mood< -1||review.mood>4)return failure(AppErrorCode::Validation,QStringLiteral("请检查日期、心情和总结内容（最多3000字）"));
-    QSqlQuery query(m_database);query.prepare("INSERT INTO daily_reviews(review_date,content,mood,updated_at_utc) VALUES(:date,:content,:mood,:updated) ON CONFLICT(review_date) DO UPDATE SET content=excluded.content,mood=excluded.mood,updated_at_utc=excluded.updated_at_utc");
-    query.bindValue(":date",review.date.toString(Qt::ISODate));query.bindValue(":content",review.content.isNull()?QStringLiteral(""):review.content);query.bindValue(":mood",review.mood);query.bindValue(":updated",timestamp(QDateTime::currentDateTimeUtc()));
-    if(!query.exec())return failure(AppErrorCode::Persistence,QStringLiteral("总结保存失败，请重试"),query.lastError().text());return {true,{}};
+    if(!review.date.isValid()||review.content.size()>3000||review.mood< -1||review.mood>4||review.moodsMask<0||review.moodsMask>31)return failure(AppErrorCode::Validation,QStringLiteral("请检查日期、心情和复盘内容（最多3000字）"));
+    if(review.tomorrowNote.size()>500)return failure(AppErrorCode::Validation,QStringLiteral("便签最多保存500字"));
+    const int mask=review.moodsMask?review.moodsMask:review.mood>=0?(1<<review.mood):0;int primary=-1;for(int i=0;i<5;++i)if(mask&(1<<i)){primary=i;break;}
+    QSqlQuery query(m_database);query.prepare("INSERT INTO daily_reviews(review_date,content,mood,moods_mask,tomorrow_note,updated_at_utc) VALUES(:date,:content,:mood,:mask,:note,:updated) ON CONFLICT(review_date) DO UPDATE SET content=excluded.content,mood=excluded.mood,moods_mask=excluded.moods_mask,tomorrow_note=excluded.tomorrow_note,updated_at_utc=excluded.updated_at_utc");
+    query.bindValue(":date",review.date.toString(Qt::ISODate));query.bindValue(":content",review.content.isNull()?QStringLiteral(""):review.content);query.bindValue(":mood",primary);query.bindValue(":mask",mask);query.bindValue(":note",review.tomorrowNote.isNull()?QStringLiteral(""):review.tomorrowNote);query.bindValue(":updated",timestamp(QDateTime::currentDateTimeUtc()));
+    if(!query.exec())return failure(AppErrorCode::Persistence,QStringLiteral("复盘保存失败，请重试"),query.lastError().text());return {true,{}};
 }
 
 Result<StatisticsSnapshot> Repository::statistics(const QDate& anchorDate) const
