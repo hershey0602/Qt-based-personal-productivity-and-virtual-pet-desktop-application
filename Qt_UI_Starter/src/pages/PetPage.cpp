@@ -24,6 +24,19 @@ component("pet.info")->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 for(const auto& id:{"pet.nameRow","pet.wallet","pet.statusRow","pet.actions"})component(id)->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 if(auto name=qobject_cast<QLabel*>(component("pet.name"))){name->setStyleSheet("font-size:26px;font-weight:700;color:#2F4D35;");name->setMinimumWidth(0);name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);name->setWordWrap(true);}
 if(auto label=qobject_cast<QLabel*>(component("pet.levelProgress")))label->setAlignment(Qt::AlignCenter);
+// 等级使用独立的大号徽章，与花园主视觉和成长卡片保持比例。
+for(const auto& id:{"pet.levelTag","pet.levelCurrent","pet.levelNext"}){
+ if(auto label=qobject_cast<QLabel*>(component(id))){
+  const bool hero=QString::fromLatin1(id)==QStringLiteral("pet.levelTag");
+  label->setAlignment(Qt::AlignCenter);
+  label->setSizePolicy(QSizePolicy::Minimum,QSizePolicy::Fixed);
+  label->setWordWrap(false);
+  label->setFixedHeight(hero?56:44);
+  label->setStyleSheet(hero
+   ? "font-size:24px;font-weight:700;color:#356441;background:#E3EED4;border:1px solid #BED2AA;border-radius:18px;padding:8px 18px;min-width:72px;min-height:36px;"
+   : "font-size:20px;font-weight:700;color:#356441;background:#EDF4E5;border:1px solid #CFDEC2;border-radius:14px;padding:6px 14px;min-width:60px;min-height:28px;");
+ }
+}
 component("pet.wallet")->setStyleSheet("QFrame#pet_wallet{background:#FFF5D9;border:1px solid #F0E4B7;border-radius:14px;}QLabel#pet_coins{font-size:20px;font-weight:700;color:#8A7335;}");
 
 refresh();
