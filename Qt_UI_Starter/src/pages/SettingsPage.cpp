@@ -5,6 +5,11 @@ auto save=[this]{Preferences p;p.defaultFocusMinutes=qobject_cast<QComboBox*>(co
  connect(qobject_cast<QComboBox*>(component("settings.focusMinutes")),&QComboBox::currentIndexChanged,this,[save](int){save();});
  connect(qobject_cast<QComboBox*>(component("settings.restMinutes")),&QComboBox::currentIndexChanged,this,[save](int){save();});
  connect(qobject_cast<QCheckBox*>(component("settings.sound")),&QCheckBox::toggled,this,[save](bool){save();});
+auto card=createCard("settings.companion",this);auto row=new QHBoxLayout(card);row->setContentsMargins(18,14,18,14);
+ auto title=new QLabel(QStringLiteral("宠物陪伴"),card);title->setStyleSheet("font-weight:700;color:#356441;");row->addWidget(title);row->addSpacing(24);
+ auto enabled=new QCheckBox(QStringLiteral("显示悬浮宠物"),card);enabled->setObjectName("companion_enabled");enabled->setChecked(QSettings().value("companion/enabled",true).toBool());row->addWidget(enabled);row->addStretch();
+ connect(enabled,&QCheckBox::toggled,this,[this](bool value){QSettings().setValue("companion/enabled",value);emit companionToggled(value);});
+ qobject_cast<QVBoxLayout*>(layout())->insertWidget(1,card);
 refresh();
 }
 void SettingsPage::refresh(){

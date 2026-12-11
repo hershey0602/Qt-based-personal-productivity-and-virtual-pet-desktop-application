@@ -39,6 +39,7 @@ void preferencesChanged(fg::Preferences preferences);
 void musicChanged(fg::MusicSnapshot snapshot);
 void focusCompleted(fg::CompletionResult result);
 void petLeveled(fg::FeedReceipt receipt);
+void petFed(fg::FeedReceipt receipt);
 void notice(QString message, fg::NoticeLevel level);
 private slots:
 void onTasksChanged();

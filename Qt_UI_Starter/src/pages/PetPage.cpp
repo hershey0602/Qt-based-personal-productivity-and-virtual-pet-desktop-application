@@ -19,7 +19,12 @@ connect(this,&LayoutPage::actionRequested,this,[this](QString a){
 });
 // 形象按大幅花园场景的实际槽位等比缩放。
 art_=qobject_cast<QLabel*>(component(QStringLiteral("pet.art")));
-if(art_)art_->installEventFilter(this);
+if(art_){art_->installEventFilter(this);animated_=new PetCompanion(art_,false);animated_->setGeometry(art_->contentsRect());animated_->show();
+ connect(&services,&AppServices::focusChanged,animated_,[this](FocusSnapshot v){animated_->setFocusState(v.state);});
+ connect(&services,&AppServices::petFed,animated_,[this](FeedReceipt){animated_->react(PetCompanion::Action::Feeding);});
+ connect(&services,&AppServices::focusCompleted,animated_,[this](CompletionResult){animated_->react(PetCompanion::Action::Celebrate);});
+ animated_->setFocusState(services.focus().state);
+}
 component("pet.info")->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 for(const auto& id:{"pet.nameRow","pet.wallet","pet.statusRow","pet.actions"})component(id)->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 if(auto name=qobject_cast<QLabel*>(component("pet.name"))){name->setStyleSheet("font-size:26px;font-weight:700;color:#2F4D35;");name->setMinimumWidth(0);name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);name->setWordWrap(true);}
@@ -110,6 +115,7 @@ void PetPage::renderArt(int level){
 
 void PetPage::updateArtPixmap(){
  if(!art_)return;
+ if(animated_){art_->setPixmap(QPixmap());animated_->setGeometry(art_->contentsRect());const auto value=services_.pet();if(value.ok)animated_->setPet(value.value);return;}
  // 槽位尺寸：优先用实际内容区，未完成布局时退回 JSON 名义尺寸。
  QSize slot=art_->contentsRect().size();
  if(slot.width()<=1||slot.height()<=1)slot=QSize(kArtWidth,kArtHeight);

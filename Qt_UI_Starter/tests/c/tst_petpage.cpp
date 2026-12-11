@@ -67,7 +67,8 @@ QString TestPetPage::labelText(PetPage& page,const QString& id)
 QImage TestPetPage::artImage(PetPage& page)
 {
  auto* art=qobject_cast<QLabel*>(page.component("pet.art"));
- return art?art->pixmap().toImage():QImage();
+ auto animated=page.findChild<PetCompanion*>("pet_animated_art");
+ return animated?animated->grab().toImage():(art?art->pixmap().toImage():QImage());
 }
 
 void TestPetPage::defaults_showLv1ZeroCoins()
@@ -103,6 +104,7 @@ void TestPetPage::labels_followRepositoryValues()
 
  QCOMPARE(labelText(*h.page,"pet.coins"),QStringLiteral("剩余金币：32 金币"));
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.2"));
+ QCOMPARE(h.page->findChild<PetCompanion*>("pet_animated_art")->petLevel(),2);
  QVERIFY(labelText(*h.page,"pet.expText").contains(QStringLiteral("累计经验 60 ")));
  QVERIFY(labelText(*h.page,"pet.mood").contains(QStringLiteral("88 / 100")));
  QCOMPARE(labelText(*h.page,"pet.mood"),QStringLiteral("心情：开心 · 88 / 100"));
@@ -172,6 +174,7 @@ void TestPetPage::levelUp_switchesArtAndKeepsProgress()
  QTest::mouseClick(button,Qt::LeftButton);
 
  QCOMPARE(labelText(*h.page,"pet.levelTag"),QStringLiteral("Lv.2"));
+ QCOMPARE(h.page->findChild<PetCompanion*>("pet_animated_art")->petLevel(),2);
  QVERIFY(labelText(*h.page,"pet.feedFootnote").contains(QStringLiteral("布丁升到 Lv.2")));
  QCOMPARE(labelText(*h.page,"pet.expText"),QStringLiteral("累计经验 50 EXP"));  // 经验累计，不重置
  auto* bar=qobject_cast<QProgressBar*>(h.page->component("pet.progress"));

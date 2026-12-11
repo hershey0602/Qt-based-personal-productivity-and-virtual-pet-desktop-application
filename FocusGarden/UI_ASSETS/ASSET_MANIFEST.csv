@@ -1,4 +1,4 @@
-﻿file,uniqueFilename,width,height,qrcPath,provenance,sha256
+file,uniqueFilename,width,height,qrcPath,provenance,sha256
 UI_ASSETS/app_logo.svg,app_logo.svg,128,128,:/fg/UI_ASSETS/app_logo.svg,本次原创矢量补充,b5265c5ccf5858980544ae5e15cae110c0c77e77173e12ec2467308aefcd7272
 UI_ASSETS/audio/sfx_focus_complete.wav,sfx_focus_complete.wav,0.5s mono,22050Hz,:/fg/UI_ASSETS/audio/sfx_focus_complete.wav,本次原创合成音效,780689bc69cf441aeced2e418fd4537cf4bb24d806ee3ab8362819d3fbdadb76
 UI_ASSETS/icons/ic_add.svg,ic_add.svg,24,24,:/fg/UI_ASSETS/icons/ic_add.svg,本次原创矢量补充,f47cd6b497626e44c4fe7affcf1e1ec7fed06289ef45cf36b545831879f0a53a
@@ -42,3 +42,14 @@ UI_ASSETS/states/state_empty_music.svg,state_empty_music.svg,64,64,:/fg/UI_ASSET
 UI_ASSETS/states/state_empty_tasks.svg,state_empty_tasks.svg,64,64,:/fg/UI_ASSETS/states/state_empty_tasks.svg,本次原创矢量补充,be61f13a0728e496ee1db7ea2df5e767ccddc3d78424b1fe8e4437952e77c8fb
 UI_ASSETS/states/state_error.svg,state_error.svg,64,64,:/fg/UI_ASSETS/states/state_error.svg,本次原创矢量补充,4faf0475d63c4034e36ed38036a2f0d75e1191fc412932cc75ae7717f3daa8cc
 UI_ASSETS/states/state_success.svg,state_success.svg,64,64,:/fg/UI_ASSETS/states/state_success.svg,本次原创矢量补充,76c69dd3a0129eb5200c3793097e26c528e14514db716fc87945772ca31ab044
+
+UI_ASSETS/pets/celebration.png,celebration.png,1672,941,:/fg/UI_ASSETS/pets/celebration.png,基于项目角色及用户提供的参考图制作,4ea4e7af51020570eea59a0b5e82cf86060d73aa6cb83cb3a9223ad1939b22d1
+UI_ASSETS/pets/pet_clap.png,pet_clap.png,1774,887,:/fg/UI_ASSETS/pets/pet_clap.png,基于项目角色及用户提供的参考图制作,2566492d78cfacd79e764e2b5f872a60ee7e9c7ae60cb5cb21a4ca5efbea20c6
+UI_ASSETS/pets/pet_companion_rig.png,pet_companion_rig.png,1254,1254,:/fg/UI_ASSETS/pets/pet_companion_rig.png,基于项目角色及用户提供的参考图制作,4ce7ec59d2b543ea93af53abd80359ded63d5d967924ca9885959b1106d583f8
+UI_ASSETS/pets/pet_feed_ground.png,pet_feed_ground.png,1254,1254,:/fg/UI_ASSETS/pets/pet_feed_ground.png,基于项目角色及用户提供的参考图制作,7217b488cf56b63fcfd15a4df5ceefdd0cd9d5d07856f0a2aeaf80888cc3d621
+UI_ASSETS/pets/pet_look_directions.png,pet_look_directions.png,1254,1254,:/fg/UI_ASSETS/pets/pet_look_directions.png,基于项目角色及用户提供的参考图制作,c591010f327f827311a4dd63beb7b30e897081874597e538e77ac0f57b8a07df
+UI_ASSETS/pets/pet_look_whole.png,pet_look_whole.png,1254,1254,:/fg/UI_ASSETS/pets/pet_look_whole.png,基于项目角色及用户提供的参考图制作,132a5fa2790038501afbf232ab4f5bf04a3e97a1703e41430dd7f25547c98882
+UI_ASSETS/pets/pet_spin.png,pet_spin.png,1774,887,:/fg/UI_ASSETS/pets/pet_spin.png,基于项目角色及用户提供的参考图制作,108a50e1cebe1407570e4125c3db4f5bcbede63b5fdfcf2eb6ec046f311ae02a
+UI_ASSETS/pets/pet_up_left.png,pet_up_left.png,1164,1351,:/fg/UI_ASSETS/pets/pet_up_left.png,基于项目角色及用户提供的参考图制作,28ddf3f231124d025e680fc8d87f9c07014665c0a888231e97de83f1b0d5aa7e
+UI_ASSETS/pets/pet_up_right.png,pet_up_right.png,1164,1351,:/fg/UI_ASSETS/pets/pet_up_right.png,基于项目角色及用户提供的参考图制作,ef24fc96238a9dc697fa9b80d7e99c2ed366860a3932c5720ba76bc42db31423
+UI_ASSETS/pets/pet_wave.png,pet_wave.png,1774,887,:/fg/UI_ASSETS/pets/pet_wave.png,基于项目角色及用户提供的参考图制作,5179cc6829e69b3fae13dae8633149b822ebd8298d9d46b5e7308f46ca557643

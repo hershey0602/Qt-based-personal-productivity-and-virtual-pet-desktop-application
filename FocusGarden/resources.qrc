@@ -1,5 +1,15 @@
 <RCC>
  <qresource prefix="/fg">
+  <file>UI_ASSETS/pets/pet_companion_rig.png</file>
+  <file>UI_ASSETS/pets/pet_wave.png</file>
+  <file>UI_ASSETS/pets/pet_spin.png</file>
+  <file>UI_ASSETS/pets/pet_look_directions.png</file>
+  <file>UI_ASSETS/pets/pet_look_whole.png</file>
+  <file>UI_ASSETS/pets/pet_up_left.png</file>
+  <file>UI_ASSETS/pets/pet_up_right.png</file>
+  <file>UI_ASSETS/pets/pet_feed_ground.png</file>
+  <file>UI_ASSETS/pets/pet_clap.png</file>
+  <file>UI_ASSETS/pets/celebration.png</file>
   <file>main.qss</file>
   <file>DesignTokens.json</file>
   <file>UI_ASSETS/app_logo.svg</file>

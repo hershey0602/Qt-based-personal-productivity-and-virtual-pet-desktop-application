@@ -23,6 +23,7 @@ set(FG_SRC
  src/services/CompletionSound.h src/services/CompletionSound.cpp
  src/storage/Migrations.h src/storage/Migrations.cpp
  src/mocks/MockPorts.h src/mocks/MockPorts.cpp
+ src/ui/PetCompanion.h src/ui/PetCompanion.cpp
  src/ui/Components.h src/ui/Components.cpp
  src/ui/ConfirmDialog.h src/ui/ConfirmDialog.cpp
  src/ui/ResultDialog.h src/ui/ResultDialog.cpp
@@ -69,6 +70,9 @@ add_executable(FocusGarden WIN32 src/main.cpp)
 target_link_libraries(FocusGarden PRIVATE fg_ui)
 if(BUILD_TESTING)
  find_package(Qt6 REQUIRED COMPONENTS Test)
+ add_executable(fg_tests_companion tests/test_companion.cpp)
+ target_link_libraries(fg_tests_companion PRIVATE fg_ui Qt6::Test)
+ add_test(NAME pet_companion COMMAND fg_tests_companion -platform offscreen)
  add_executable(fg_tests tests/test_shell.cpp)
  target_link_libraries(fg_tests PRIVATE fg_ui Qt6::Test)
  add_test(NAME shell COMMAND fg_tests -platform offscreen)

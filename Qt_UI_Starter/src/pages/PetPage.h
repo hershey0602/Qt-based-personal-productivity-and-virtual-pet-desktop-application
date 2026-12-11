@@ -1,5 +1,6 @@
 #pragma once
 #include "ui/Components.h"
+#include "ui/PetCompanion.h"
 namespace fg { class PetPage : public LayoutPage {
  Q_OBJECT
 public:
@@ -16,6 +17,7 @@ private:
  void renderProgress(const PetSnapshot& pet);    // 满级隐藏进度条
  void renderMood(const PetSnapshot& pet);        // 心情词 + 数值
  void renderFootnote(const QString& name);                          // 上一次喂食反馈 / 默认脚注
+ PetCompanion* animated_=nullptr;
  QLabel* art_=nullptr;
  int artLevel_=1;
  QString feedback_;

@@ -46,7 +46,7 @@ OperationResult AppServices::abandonFocus(const SessionId& id){return focus_.aba
 OperationResult AppServices::retryFocusCompletion(const SessionId& id){return completion_.retry(id);}
 Result<PetSnapshot> AppServices::pet()const{return pet_.pet();}
 Result<PetSnapshot> AppServices::renamePet(const QString& name){return pet_.renamePet(name);}
-Result<FeedReceipt> AppServices::feedPet(){return pet_.feed();}
+Result<FeedReceipt> AppServices::feedPet(){auto result=pet_.feed();if(result.ok && result.value.newlyApplied)emit petFed(result.value);return result;}
 Preferences AppServices::preferences()const{return settings_.preferences();}
 OperationResult AppServices::savePreferences(const Preferences& p){return settings_.savePreferences(p);}
 IMusicController& AppServices::music()const{return music_;}
